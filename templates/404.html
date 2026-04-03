@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Nexus AI – 404</title>
+  <script>(function(){const t=localStorage.getItem("nexus_theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root,[data-theme="dark"]{
+      --bg:#09090b;--card:#0f0f12;--border:#27272a;--border2:#3f3f46;
+      --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+      --accent:#6366f1;--accent2:#818cf8;
+      --hover:rgba(255,255,255,.04);
+    }
+    [data-theme="light"]{
+      --bg:#f4f4f8;--card:#ffffff;--border:#e4e4e7;--border2:#d1d1d6;
+      --text:#09090b;--text2:#52525b;--text3:#a1a1aa;
+      --accent:#6366f1;--accent2:#4f46e5;
+      --hover:rgba(0,0,0,.03);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:"Inter",-apple-system,sans-serif;
+      background:var(--bg);color:var(--text);
+      min-height:100vh;display:flex;align-items:center;
+      justify-content:center;overflow:hidden;
+      -webkit-font-smoothing:antialiased;
+      transition:background .3s,color .3s;
+    }
+    /* Background */
+    .bg{position:fixed;inset:0;z-index:0;overflow:hidden;}
+    .orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.07;}
+    [data-theme="light"] .orb{opacity:.04;}
+    .orb1{width:600px;height:600px;background:radial-gradient(circle,#6366f1,transparent 65%);top:-200px;left:-200px;animation:f1 15s ease-in-out infinite;}
+    .orb2{width:500px;height:500px;background:radial-gradient(circle,#8b5cf6,transparent 65%);bottom:-200px;right:-100px;animation:f1 12s ease-in-out infinite reverse;}
+    @keyframes f1{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,20px)}}
+    /* Grid */
+    .grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:40px 40px;}
+    [data-theme="light"] .grid{background-image:linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.025) 1px,transparent 1px);}
+
+    /* Content */
+    .wrap{position:relative;z-index:1;text-align:center;padding:32px 24px;max-width:500px;}
+    
+    /* Animated 404 number */
+    .num{
+      font-size:clamp(100px,20vw,160px);font-weight:900;letter-spacing:-.06em;
+      line-height:1;
+      background:linear-gradient(135deg,var(--accent),var(--accent2),#a78bfa);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      background-clip:text;
+      animation:numIn .6s cubic-bezier(.34,1.56,.64,1) both;
+      position:relative;display:inline-block;
+    }
+    .num::before{
+      content:attr(data-text);
+      position:absolute;inset:0;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      background-clip:text;
+      filter:blur(24px);opacity:.4;
+      animation:glowPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes numIn{from{opacity:0;transform:scale(.6) translateY(30px)}to{opacity:1;transform:none}}
+    @keyframes glowPulse{0%,100%{opacity:.3}50%{opacity:.6}}
+
+    /* Robot/Icon */
+    .icon-wrap{
+      position:relative;display:inline-block;
+      margin:0 auto 24px;
+      animation:float 3s ease-in-out infinite;
+    }
+    .icon-box{
+      width:80px;height:80px;border-radius:24px;
+      background:linear-gradient(135deg,#6366f1,#8b5cf6,#a78bfa);
+      display:flex;align-items:center;justify-content:center;
+      font-size:36px;
+      box-shadow:0 8px 32px rgba(99,102,241,.5);
+      margin:0 auto;
+    }
+    .icon-ring{
+      position:absolute;inset:-8px;border-radius:32px;
+      border:1.5px dashed rgba(99,102,241,.3);
+      animation:spinSlow 10s linear infinite;
+    }
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes spinSlow{to{transform:rotate(360deg)}}
+
+    h1{font-size:clamp(22px,4vw,28px);font-weight:800;margin-bottom:12px;letter-spacing:-.03em;animation:slideUp .4s .15s ease both;}
+    p{font-size:15px;color:var(--text3);margin-bottom:36px;line-height:1.65;animation:slideUp .4s .2s ease both;}
+    @keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+    .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:slideUp .4s .3s ease both;}
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:12px 24px;border-radius:12px;font-size:14px;font-weight:600;
+      font-family:inherit;text-decoration:none;cursor:pointer;border:none;
+      transition:all .22s cubic-bezier(.4,0,.2,1);
+    }
+    .btn-primary{background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;box-shadow:0 4px 18px rgba(99,102,241,.4);}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(99,102,241,.5);}
+    .btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+    .btn-ghost:hover{border-color:var(--border2);color:var(--text);background:var(--hover);}
+
+    /* Error code details */
+    .detail{
+      display:inline-flex;align-items:center;gap:8px;
+      background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);
+      border-radius:99px;padding:6px 16px;font-size:12.5px;color:#fca5a5;
+      margin-bottom:24px;animation:slideUp .4s .1s ease both;
+    }
+    [data-theme="light"] .detail{background:rgba(239,68,68,.06);color:#dc2626;}
+    .detail-dot{width:6px;height:6px;border-radius:50%;background:#ef4444;animation:blink 1.2s ease-in-out infinite;}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+    /* Theme toggle */
+    .theme-btn{
+      position:fixed;top:16px;right:16px;z-index:10;
+      width:36px;height:36px;border-radius:10px;
+      background:var(--card);border:1px solid var(--border);
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;font-size:16px;transition:all .2s;
+    }
+    .theme-btn:hover{border-color:var(--border2);}
+  </style>
+</head>
+<body>
+  <div class="bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+  </div>
+  <div class="grid"></div>
+
+  <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+
+  <div class="wrap">
+    <div class="icon-wrap">
+      <div class="icon-box">🔍</div>
+      <div class="icon-ring"></div>
+    </div>
+
+    <div class="num" data-text="404">404</div>
+
+    <div class="detail">
+      <span class="detail-dot"></span>
+      Page not found
+    </div>
+
+    <h1>Oops! Lost in the void</h1>
+    <p>The page you're looking for doesn't exist or has been moved.<br>Let's get you back to a place that does.</p>
+
+    <div class="actions">
+      <a href="/" class="btn btn-primary">← Go home</a>
+      <a href="javascript:history.back()" class="btn btn-ghost">Go back</a>
+    </div>
+  </div>
+
+  <script>
+    const THEME_KEY = "nexus_theme";
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem(THEME_KEY, t);
+      const btn = document.getElementById("theme-btn");
+      if (btn) btn.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    }
+    (function(){ applyTheme(localStorage.getItem(THEME_KEY) || "dark"); })();
+  </script>
+</body>
+</html>

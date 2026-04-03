@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+<script>
+  /* ── Global Theme ── */
+  (function(){
+    const t = localStorage.getItem("nexus_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Nexus AI – Analytics</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <style>
+      
+    :root,[data-theme="dark"]{
+      --bg:#09090b;--card:#0f0f12;--card2:#131316;
+      --border:#27272a;--border2:#3f3f46;
+      --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+      --accent:#6366f1;--accent2:#818cf8;
+      --adim:rgba(99,102,241,.10);--adim2:rgba(99,102,241,.18);
+      --ok:#22c55e;--danger:#ef4444;--warn:#f59e0b;
+      --hover:rgba(255,255,255,.04);--hover2:rgba(255,255,255,.07);
+      --input-bg:#0c0c0e;
+      --radius:12px;--radius-lg:16px;
+      --shadow:0 4px 16px rgba(0,0,0,.5);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.6);
+      --transition:.18s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="light"]{
+      --bg:#f8f8fb;--card:#ffffff;--card2:#f4f4f8;
+      --border:#e4e4e7;--border2:#d1d1d6;
+      --text:#09090b;--text2:#52525b;--text3:#a1a1aa;
+      --accent:#6366f1;--accent2:#4f46e5;
+      --adim:rgba(99,102,241,.08);--adim2:rgba(99,102,241,.14);
+      --ok:#16a34a;--danger:#dc2626;--warn:#d97706;
+      --hover:rgba(0,0,0,.03);--hover2:rgba(0,0,0,.05);
+      --input-bg:#f0f0f4;
+      --shadow:0 4px 16px rgba(0,0,0,.08);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.15);
+    }
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        transition:background .3s,color .3s;
+        font-family:
+          "Inter",
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 99px;
+      }
+      @keyframes pageIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes statIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes chartIn {
+        from {
+          opacity: 0;
+          transform: scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+
+      /* ── Topbar ── */
+      .topbar { transition:background .3s;
+      }
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        height: 56px;
+        background: rgba(9, 9, 11, 0.88);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+      }
+      .app-name {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .nav-sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+        margin: 0 4px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 2px;
+      }
+      .nav-link {
+        padding: 7px 12px;
+        font-size: 13px;
+        color: var(--text3);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all var(--transition);
+        font-weight: 500;
+      }
+      .nav-link:hover {
+        background: var(--hover2);
+        color: var(--text2);
+      }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 16px;
+        border-radius: var(--radius);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all var(--transition);
+        border: none;
+        font-family: inherit;
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--text2);
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        border-color: var(--border2);
+        color: var(--text);
+        background: var(--hover);
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+      }
+      .btn-primary:hover {
+        background: #5254cc;
+        transform: translateY(-1px);
+      }
+
+      /* ── Page wrapper ── */
+      .page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 24px;
+        animation: pageIn 0.25s ease both;
+      }
+
+      /* ── Breadcrumb ── */
+      .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 24px;
+        font-size: 13px;
+        color: var(--text3);
+      }
+      .breadcrumb a {
+        color: var(--text3);
+        text-decoration: none;
+        transition: color var(--transition);
+      }
+      .breadcrumb a:hover {
+        color: var(--accent2);
+      }
+      .breadcrumb-sep {
+        color: var(--border2);
+      }
+      .breadcrumb-current {
+        color: var(--text2);
+        font-weight: 500;
+      }
+
+      /* ── Page header ── */
+      .page-head {
+        margin-bottom: 28px;
+      }
+      .page-head h2 {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 5px;
+      }
+      .page-subtitle {
+        font-size: 13.5px;
+        color: var(--text3);
+      }
+      .export-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      /* ── Stats grid ── */
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+      .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        cursor: default;
+        position: relative;
+        overflow: hidden;
+        transition: all var(--transition);
+      }
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--adim), transparent);
+        opacity: 0;
+        transition: opacity var(--transition);
+      }
+      .stat-card:hover {
+        border-color: var(--border2);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+      }
+      .stat-card:hover::before {
+        opacity: 1;
+      }
+      .stat-card:nth-child(1) {
+        animation: statIn 0.3s 0.05s ease both;
+      }
+      .stat-card:nth-child(2) {
+        animation: statIn 0.3s 0.1s ease both;
+      }
+      .stat-card:nth-child(3) {
+        animation: statIn 0.3s 0.15s ease both;
+      }
+      .stat-card:nth-child(4) {
+        animation: statIn 0.3s 0.2s ease both;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+      .stat-sub {
+        font-size: 12px;
+        color: var(--text3);
+        margin-top: 5px;
+      }
+      .stat-icon {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        background: var(--hover);
+      }
+
+      /* ── Section ── */
+      .section {
+        margin-bottom: 28px;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .section-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text2);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .section-title::before {
+        content: "";
+        width: 3px;
+        height: 14px;
+        background: var(--accent);
+        border-radius: 99px;
+        flex-shrink: 0;
+      }
+
+      /* ── Chart cards ── */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .chart-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        transition: border-color var(--transition);
+        animation: chartIn 0.35s ease both;
+      }
+      .chart-card:hover {
+        border-color: var(--border2);
+      }
+      .chart-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text3);
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .chart-wrap {
+        position: relative;
+        height: 220px;
+      }
+
+      /* Skeleton loading bars */
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          var(--card) 25%,
+          var(--card2) 50%,
+          var(--card) 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: 4px;
+      }
+
+      /* ── Column table ── */
+      .col-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .col-table th {
+        text-align: left;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text3);
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .col-table td {
+        padding: 10px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        color: var(--text2);
+      }
+      .col-table tr:last-child td {
+        border-bottom: none;
+      }
+      .col-table tr:hover td {
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 99px;
+        font-size: 10.5px;
+        font-weight: 600;
+      }
+      .badge-num {
+        background: rgba(99, 102, 241, 0.12);
+        color: var(--accent2);
+      }
+      .badge-cat {
+        background: rgba(139, 92, 246, 0.12);
+        color: #a78bfa;
+      }
+      .badge-miss {
+        background: rgba(239, 68, 68, 0.12);
+        color: var(--danger);
+      }
+      .badge-ok {
+        background: rgba(34, 197, 94, 0.12);
+        color: var(--ok);
+      }
+
+      /* ── Insights ── */
+      .insights-list {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .insight {
+        display: flex;
+        gap: 14px;
+        padding: 13px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        font-size: 13px;
+        color: var(--text2);
+        align-items: flex-start;
+        transition: background var(--transition);
+      }
+      .insight:last-child {
+        border-bottom: none;
+      }
+      .insight:hover {
+        background: var(--hover);
+      }
+      .insight-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+        margin-top: 5px;
+        box-shadow: 0 0 5px rgba(99, 102, 241, 0.5);
+      }
+
+      /* ── Null bar ── */
+      .null-bar {
+        height: 4px;
+        background: var(--border);
+        border-radius: 99px;
+        margin-top: 5px;
+        width: 80px;
+        overflow: hidden;
+      }
+      .null-fill {
+        height: 100%;
+        background: var(--danger);
+        border-radius: 99px;
+        transition: width 0.6s ease;
+      }
+
+      @media (max-width: 768px) {
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .topbar { transition:background .3s;
+      }
+          padding: 0 16px;
+        }
+        .page {
+          padding: 24px 16px;
+        }
+        .stats-row {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 480px) {
+        .stats-row {
+          grid-template-columns: 1fr;
+        }
+        .nav-links {
+          display: none;
+        }
+      }
+    
+      /* ── Enhanced Animations ── */
+      @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+      @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+      @keyframes statIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+      @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+      @keyframes cardHover{from{transform:none}to{transform:translateY(-2px)}}
+      body{animation:pageIn .25s ease both;}
+      *{transition-property:background-color,border-color,color,box-shadow,opacity;transition-duration:.2s;transition-timing-function:ease;}
+
+      </style>
+  </head>
+  <body>
+    <nav class="topbar">
+      <div class="topbar-left">
+        <div class="logo">N</div>
+        <span class="app-name">Nexus AI</span>
+        <div class="nav-sep"></div>
+        <nav class="nav-links">
+          <a href="/" class="nav-link">Chat</a>
+          <a href="/datasets" class="nav-link">Datasets</a>
+          <a href="/settings" class="nav-link">Settings</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <a href="/export/dataset-csv/{{ dataset.id }}" class="btn btn-ghost"
+          >↓ Download CSV</a
+        >
+      </div>
+    </nav>
+
+    <div class="page">
+      <div class="breadcrumb">
+        <a href="/datasets">Datasets</a>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current">{{ dataset.name }}</span>
+      </div>
+
+      <div class="page-head">
+        <h2>{{ dataset.name }}</h2>
+        <div class="page-subtitle">
+          Auto-generated analytics · {{ analytics.row_count | default(0) |
+          format_number }} rows
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-label">Total Rows</div>
+          <div class="stat-value">{{ "{:,}".format(analytics.row_count) }}</div>
+          <div class="stat-sub">records in dataset</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⊞</div>
+          <div class="stat-label">Columns</div>
+          <div class="stat-value">{{ analytics.col_count }}</div>
+          <div class="stat-sub">
+            {{ analytics.numeric_cols | length }} numeric · {{
+            analytics.cat_cols | length }} categorical
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚠</div>
+          <div class="stat-label">Missing Values</div>
+          <div
+            class="stat-value"
+            style="color:{% if analytics.missing %}var(--danger){% else %}var(--ok){% endif %}"
+          >
+            {{ analytics.missing | length }}
+          </div>
+          <div class="stat-sub">columns with nulls</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">∑</div>
+          <div class="stat-label">Numeric Columns</div>
+          <div class="stat-value" style="color: var(--accent2)">
+            {{ analytics.numeric_cols | length }}
+          </div>
+          <div class="stat-sub">support aggregation</div>
+        </div>
+      </div>
+
+      <!-- Insights -->
+      {% if analytics.insights %}
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Auto Insights</div>
+        </div>
+        <div class="insights-list">
+          {% for insight in analytics.insights %}
+          <div class="insight">
+            <div class="insight-dot"></div>
+            <span>{{ insight }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Charts -->
+      {% if analytics.numeric_cols or analytics.cat_cols %}
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Distributions</div>
+        </div>
+        <div class="grid-2">
+          {% if analytics.numeric_cols %}
+          <div class="chart-card">
+            <div class="chart-title">Numeric Columns — Averages</div>
+            <div class="chart-wrap"><canvas id="numChart"></canvas></div>
+          </div>
+          {% endif %} {% if analytics.cat_cols and
+          analytics.cat_cols[0].top_values %}
+          <div class="chart-card">
+            <div class="chart-title">
+              {{ analytics.cat_cols[0].name }} — Top Values
+            </div>
+            <div class="chart-wrap"><canvas id="catChart"></canvas></div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Column Summary -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Column Summary</div>
+        </div>
+        <div class="chart-card" style="padding: 0; overflow: hidden">
+          <table class="col-table">
+            <thead>
+              <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Missing</th>
+                <th>Stats / Top Values</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for col in analytics.col_meta %}
+              <tr>
+                <td>
+                  <strong style="color: var(--text)">{{ col.name }}</strong>
+                </td>
+                <td>
+                  {% if col.numeric %}<span class="badge badge-num"
+                    >numeric</span
+                  >{% else %}<span class="badge badge-cat">text</span>{% endif
+                  %}
+                </td>
+                <td>
+                  {% if col.nulls > 0 %}
+                  <span class="badge badge-miss">{{ col.nulls }}</span>
+                  {% else %}
+                  <span class="badge badge-ok">clean</span>
+                  {% endif %}
+                </td>
+                <td
+                  style="font-size: 12px; color: var(--text3); max-width: 260px"
+                >
+                  {% if col.numeric %}min {{ col.min }} · avg {{ col.mean }} ·
+                  max {{ col.max }} {% else %}{% for k,v in
+                  col.top_values.items() %}{{ k }} ({{ v }}){% if not loop.last
+                  %}, {% endif %}{% endfor %}{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+
+      /* ── Global Theme System ── */
+      const THEME_KEY = "nexus_theme";
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem(THEME_KEY, t);
+        const ld = document.getElementById("theme-icon-dark");
+        const ll = document.getElementById("theme-icon-light");
+        if (ld && ll) { ld.style.display=t==="dark"?"":"none"; ll.style.display=t==="dark"?"none":""; }
+        document.querySelectorAll(".theme-opt").forEach(e=>e.classList.remove("selected"));
+        const c = document.getElementById("opt-"+t);
+        if (c) c.classList.add("selected");
+      }
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }
+      function setTheme(t) { applyTheme(t); }
+      (function(){ applyTheme(localStorage.getItem(THEME_KEY) || "dark"); })();
+
+      const PALETTE = ['#6366f1','#8b5cf6','#22c55e','#f59e0b','#ef4444','#06b6d4','#ec4899','#a78bfa'];
+      Chart.defaults.color = '#71717a';
+      Chart.defaults.borderColor = 'rgba(255,255,255,0.04)';
+
+      {% if analytics.numeric_cols %}
+      const numData = {
+        labels: {{ analytics.numeric_cols | map(attribute='name') | list | tojson }},
+        values: {{ analytics.numeric_cols | map(attribute='mean') | list | tojson }}
+      };
+      new Chart(document.getElementById('numChart'), {
+        type: 'bar',
+        data: {
+          labels: numData.labels,
+          datasets: [{
+            label: 'Average',
+            data: numData.values,
+            backgroundColor: numData.labels.map((_,i) => PALETTE[i%PALETTE.length] + '55'),
+            borderColor:     numData.labels.map((_,i) => PALETTE[i%PALETTE.length]),
+            borderWidth: 1.5,
+            borderRadius: 7,
+            borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 600, easing: 'easeOutQuart' },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#71717a', font:{size:11} }, grid:{color:'rgba(255,255,255,0.04)'} },
+            y: { ticks: { color: '#71717a', font:{size:11} }, grid:{color:'rgba(255,255,255,0.04)'} }
+          }
+        }
+      });
+      {% endif %}
+
+      {% if analytics.cat_cols and analytics.cat_cols[0].top_values %}
+      const catTop = {{ analytics.cat_cols[0].top_values | tojson }};
+      new Chart(document.getElementById('catChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(catTop),
+          datasets: [{
+            data: Object.values(catTop),
+            backgroundColor: PALETTE.map(c => c + 'cc'),
+            borderColor: '#0f0f12',
+            borderWidth: 3,
+            hoverBorderColor: PALETTE,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 700, easing: 'easeOutQuart' },
+          plugins: {
+            legend: {
+              labels: { color:'#a1a1aa', font:{size:11}, padding:14, boxWidth:10, borderRadius:3 },
+              position: 'right'
+            }
+          }
+        }
+      });
+      {% endif %}
+    </script>
+  </body>
+</html>

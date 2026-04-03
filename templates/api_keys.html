@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+<script>
+  /* ── Global Theme ── */
+  (function(){
+    const t = localStorage.getItem("nexus_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Nexus AI – API Keys</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      
+    :root,[data-theme="dark"]{
+      --bg:#09090b;--card:#0f0f12;--card2:#131316;
+      --border:#27272a;--border2:#3f3f46;
+      --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+      --accent:#6366f1;--accent2:#818cf8;
+      --adim:rgba(99,102,241,.10);--adim2:rgba(99,102,241,.18);
+      --ok:#22c55e;--danger:#ef4444;--warn:#f59e0b;
+      --hover:rgba(255,255,255,.04);--hover2:rgba(255,255,255,.07);
+      --input-bg:#0c0c0e;
+      --radius:12px;--radius-lg:16px;
+      --shadow:0 4px 16px rgba(0,0,0,.5);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.6);
+      --transition:.18s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="light"]{
+      --bg:#f8f8fb;--card:#ffffff;--card2:#f4f4f8;
+      --border:#e4e4e7;--border2:#d1d1d6;
+      --text:#09090b;--text2:#52525b;--text3:#a1a1aa;
+      --accent:#6366f1;--accent2:#4f46e5;
+      --adim:rgba(99,102,241,.08);--adim2:rgba(99,102,241,.14);
+      --ok:#16a34a;--danger:#dc2626;--warn:#d97706;
+      --hover:rgba(0,0,0,.03);--hover2:rgba(0,0,0,.05);
+      --input-bg:#f0f0f4;
+      --shadow:0 4px 16px rgba(0,0,0,.08);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.15);
+    }
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        transition:background .3s,color .3s;
+        font-family:
+          "Inter",
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 99px;
+      }
+      @keyframes pageIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes alertIn {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* Topbar */
+      .topbar { transition:background .3s;
+      }
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        height: 56px;
+        background: rgba(9, 9, 11, 0.88);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+      }
+      .app-name {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      /* Page */
+      .page {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 40px 24px;
+        animation: pageIn 0.25s ease both;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text3);
+        font-size: 13px;
+        text-decoration: none;
+        margin-bottom: 24px;
+        transition: color var(--transition);
+      }
+      .back:hover {
+        color: var(--accent2);
+      }
+      h2 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 5px;
+      }
+      .subtitle {
+        font-size: 13.5px;
+        color: var(--text3);
+        margin-bottom: 28px;
+        line-height: 1.6;
+      }
+
+      /* New key alert */
+      .new-key-alert {
+        background: rgba(34, 197, 94, 0.06);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
+        margin-bottom: 24px;
+        animation: alertIn 0.25s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .new-key-alert::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(34, 197, 94, 0.5),
+          transparent
+        );
+      }
+      .new-key-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .new-key-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ok);
+        box-shadow: 0 0 6px rgba(34, 197, 94, 0.5);
+      }
+      .new-key-label {
+        font-size: 12px;
+        color: var(--ok);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .key-value {
+        font-family: "Fira Code", "Cascadia Code", "Consolas", monospace;
+        font-size: 13px;
+        background: var(--bg);
+        padding: 11px 14px;
+        border-radius: 9px;
+        word-break: break-all;
+        color: var(--text);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .key-text {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .copy-btn {
+        background: var(--accent);
+        border: none;
+        color: #fff;
+        padding: 6px 13px;
+        border-radius: 7px;
+        font-size: 12px;
+        cursor: pointer;
+        font-family: inherit;
+        flex-shrink: 0;
+        transition: all var(--transition);
+        font-weight: 600;
+      }
+      .copy-btn:hover {
+        background: #5254cc;
+        transform: translateY(-1px);
+      }
+      .new-key-warn {
+        font-size: 12px;
+        color: var(--text3);
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Cards */
+      .card{transition:box-shadow .2s,border-color .2s;}
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        margin-bottom: 14px;
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(99, 102, 241, 0.2),
+          transparent
+        );
+      }
+      .section-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--text);
+      }
+
+      /* Generate form */
+      .form-row {
+        display: flex;
+        gap: 10px;
+      }
+      input[type="text"] {
+        flex: 1;
+        padding: 10px 14px;
+        background: var(--input-bg);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      input[type="text"]:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--adim);
+      }
+      input::placeholder {
+        color: var(--text3);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border-radius: var(--radius);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all var(--transition);
+        border: none;
+        font-family: inherit;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+      }
+      .btn-primary:hover {
+        background: #5254cc;
+        transform: translateY(-1px);
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        padding: 6px 12px;
+        font-size: 12.5px;
+      }
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.18);
+      }
+
+      /* Key items */
+      .key-item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 13px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        transition: background var(--transition);
+      }
+      .key-item:last-child {
+        border-bottom: none;
+      }
+      .key-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--hover2);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+        border: 1px solid var(--border);
+      }
+      .key-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .key-name {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .key-prefix {
+        font-family: "Fira Code", "Consolas", monospace;
+        font-size: 12px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .key-last {
+        font-size: 11.5px;
+        color: var(--text3);
+        margin-top: 3px;
+      }
+
+      /* Docs card */
+      .docs-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        margin-bottom: 14px;
+      }
+      .endpoint {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        font-size: 12.5px;
+      }
+      .endpoint:last-child {
+        border-bottom: none;
+      }
+      .method {
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-size: 10.5px;
+        font-weight: 700;
+        font-family: monospace;
+        background: rgba(99, 102, 241, 0.12);
+        color: var(--accent2);
+        flex-shrink: 0;
+      }
+      .method.get {
+        background: rgba(34, 197, 94, 0.12);
+        color: var(--ok);
+      }
+      .method.post {
+        background: rgba(99, 102, 241, 0.12);
+        color: var(--accent2);
+      }
+      .ep-path {
+        font-family: "Fira Code", "Consolas", monospace;
+        color: var(--text2);
+      }
+      .ep-desc {
+        color: var(--text3);
+        flex: 1;
+      }
+
+      @media (max-width: 640px) {
+        .topbar { transition:background .3s;
+      }
+          padding: 0 16px;
+        }
+        .page {
+          padding: 28px 16px;
+        }
+        .form-row {
+          flex-direction: column;
+        }
+      }
+    
+      /* ── Enhanced Animations ── */
+      @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+      @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+      @keyframes statIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+      @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+      @keyframes cardHover{from{transform:none}to{transform:translateY(-2px)}}
+      body{animation:pageIn .25s ease both;}
+      *{transition-property:background-color,border-color,color,box-shadow,opacity;transition-duration:.2s;transition-timing-function:ease;}
+
+      </style>
+  </head>
+  <body>
+    <nav class="topbar">
+      <div class="topbar-left">
+        <div class="logo">N</div>
+        <span class="app-name">Nexus AI</span>
+      </div>
+      <a href="/settings" class="back" style="margin-bottom: 0">← Settings</a>
+    </nav>
+
+    <div class="page">
+      <a href="/settings" class="back">← Back to Settings</a>
+      <h2>API Keys</h2>
+      <div class="subtitle">
+        Manage API keys for programmatic access to your datasets and AI chat.
+      </div>
+
+      {% if new_key %}
+      <div class="new-key-alert">
+        <div class="new-key-header">
+          <div class="new-key-dot"></div>
+          <span class="new-key-label"
+            >New API Key — Copy it now, it won't be shown again</span
+          >
+        </div>
+        <div class="key-value">
+          <span class="key-text" id="new-key-val">{{ new_key }}</span>
+          <button class="copy-btn" onclick="copyKey()">Copy</button>
+        </div>
+        <div class="new-key-warn">
+          ⚠ Store this key securely. Use it in the
+          <code
+            style="
+              background: rgba(255, 255, 255, 0.07);
+              padding: 1px 5px;
+              border-radius: 4px;
+              font-family: monospace;
+            "
+            >X-API-Key</code
+          >
+          header.
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Generate -->
+      <div class="card">
+        <div class="section-title">Generate New Key</div>
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="form-row">
+            <input
+              type="text"
+              name="name"
+              placeholder="Key name (e.g. Production)"
+              required
+            />
+            <button type="submit" class="btn btn-primary">⚡ Generate</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Existing keys -->
+      <div class="card">
+        <div class="section-title">Your Keys ({{ keys | length }})</div>
+        {% if keys %} {% for key in keys %}
+        <div class="key-item">
+          <div class="key-icon">🔑</div>
+          <div class="key-info">
+            <div class="key-name">{{ key.name }}</div>
+            <div class="key-prefix">{{ key.prefix }}••••••••••••</div>
+            <div class="key-last">
+              Last used: {{ key.last_used.strftime('%b %d, %Y') if key.last_used
+              else 'Never' }} · Created {{ key.created_at.strftime('%b %d, %Y')
+              if key.created_at else '' }}
+            </div>
+          </div>
+          <form
+            method="POST"
+            action="/settings/api-keys/{{ key.id }}/delete"
+            onsubmit="return confirm('Delete this key?');"
+          >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </form>
+        </div>
+        {% endfor %} {% else %}
+        <div style="color: var(--text3); font-size: 13.5px; padding: 6px 0">
+          No API keys yet. Generate your first key above.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Docs -->
+      <div class="docs-card">
+        <div class="section-title">Quick Reference</div>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+          "
+        >
+          <div>
+            <div
+              style="
+                font-size: 11px;
+                color: var(--text3);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                font-weight: 600;
+                margin-bottom: 5px;
+              "
+            >
+              Base URL
+            </div>
+            <code
+              style="
+                font-family: monospace;
+                font-size: 12.5px;
+                color: var(--accent2);
+              "
+              >https://your-domain.com/api/v1</code
+            >
+          </div>
+          <div>
+            <div
+              style="
+                font-size: 11px;
+                color: var(--text3);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                font-weight: 600;
+                margin-bottom: 5px;
+              "
+            >
+              Auth Header
+            </div>
+            <code
+              style="
+                font-family: monospace;
+                font-size: 12.5px;
+                color: var(--accent2);
+              "
+              >X-API-Key: nx_your_key</code
+            >
+          </div>
+        </div>
+        <div
+          style="
+            font-size: 11px;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            margin-bottom: 10px;
+          "
+        >
+          Endpoints
+        </div>
+        <div class="endpoint">
+          <span class="method get">GET</span>
+          <span class="ep-path">/api/v1/datasets</span>
+          <span class="ep-desc">List your datasets</span>
+        </div>
+        <div class="endpoint">
+          <span class="method post">POST</span>
+          <span class="ep-path">/api/v1/datasets/{id}/query</span>
+          <span class="ep-desc">Query dataset with AI</span>
+        </div>
+        <div class="endpoint">
+          <span class="method get">GET</span>
+          <span class="ep-path">/api/v1/analytics/{id}</span>
+          <span class="ep-desc">Get dataset analytics</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+
+      /* ── Global Theme System ── */
+      const THEME_KEY = "nexus_theme";
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem(THEME_KEY, t);
+        const ld = document.getElementById("theme-icon-dark");
+        const ll = document.getElementById("theme-icon-light");
+        if (ld && ll) { ld.style.display=t==="dark"?"":"none"; ll.style.display=t==="dark"?"none":""; }
+        document.querySelectorAll(".theme-opt").forEach(e=>e.classList.remove("selected"));
+        const c = document.getElementById("opt-"+t);
+        if (c) c.classList.add("selected");
+      }
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }
+      function setTheme(t) { applyTheme(t); }
+      (function(){ applyTheme(localStorage.getItem(THEME_KEY) || "dark"); })();
+
+      function copyKey() {
+        const val = document.getElementById("new-key-val").textContent;
+        navigator.clipboard.writeText(val);
+        const btn = document.querySelector(".copy-btn");
+        btn.textContent = "✓ Copied!";
+        btn.style.background = "var(--ok)";
+        setTimeout(() => {
+          btn.textContent = "Copy";
+          btn.style.background = "";
+        }, 2500);
+      }
+    </script>
+  </body>
+</html>

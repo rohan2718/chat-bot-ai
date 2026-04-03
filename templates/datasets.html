@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+<script>
+  /* ── Global Theme ── */
+  (function(){
+    const t = localStorage.getItem("nexus_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Nexus AI – Datasets</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      
+    :root,[data-theme="dark"]{
+      --bg:#09090b;--card:#0f0f12;--card2:#131316;
+      --border:#27272a;--border2:#3f3f46;
+      --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+      --accent:#6366f1;--accent2:#818cf8;
+      --adim:rgba(99,102,241,.10);--adim2:rgba(99,102,241,.18);
+      --ok:#22c55e;--danger:#ef4444;--warn:#f59e0b;
+      --hover:rgba(255,255,255,.04);--hover2:rgba(255,255,255,.07);
+      --input-bg:#0c0c0e;
+      --radius:12px;--radius-lg:16px;
+      --shadow:0 4px 16px rgba(0,0,0,.5);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.6);
+      --transition:.18s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="light"]{
+      --bg:#f8f8fb;--card:#ffffff;--card2:#f4f4f8;
+      --border:#e4e4e7;--border2:#d1d1d6;
+      --text:#09090b;--text2:#52525b;--text3:#a1a1aa;
+      --accent:#6366f1;--accent2:#4f46e5;
+      --adim:rgba(99,102,241,.08);--adim2:rgba(99,102,241,.14);
+      --ok:#16a34a;--danger:#dc2626;--warn:#d97706;
+      --hover:rgba(0,0,0,.03);--hover2:rgba(0,0,0,.05);
+      --input-bg:#f0f0f4;
+      --shadow:0 4px 16px rgba(0,0,0,.08);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.15);
+    }
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        transition:background .3s,color .3s;
+        font-family:
+          "Inter",
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 99px;
+      }
+      @keyframes pageIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* Topbar */
+      .topbar { transition:background .3s;
+      }
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        height: 56px;
+        background: rgba(9, 9, 11, 0.88);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+      }
+      .app-name {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .nav-sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+      }
+      .nav-links {
+        display: flex;
+        gap: 2px;
+      }
+      .nav-link {
+        padding: 7px 12px;
+        font-size: 13px;
+        color: var(--text3);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all var(--transition);
+        font-weight: 500;
+      }
+      .nav-link:hover {
+        background: var(--hover2);
+        color: var(--text2);
+      }
+      .nav-link.active {
+        color: var(--text);
+        background: var(--hover2);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 16px;
+        border-radius: var(--radius);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all var(--transition);
+        border: none;
+        font-family: inherit;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+      }
+      .btn-primary:hover {
+        background: #5254cc;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+      }
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--text2);
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        border-color: var(--border2);
+        color: var(--text);
+        background: var(--hover);
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+      }
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.18);
+      }
+      .btn-success {
+        background: rgba(34, 197, 94, 0.1);
+        color: var(--ok);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+      }
+      .btn-success:hover {
+        background: rgba(34, 197, 94, 0.18);
+      }
+
+      /* Page */
+      .page {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 32px 24px;
+        animation: pageIn 0.25s ease both;
+      }
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+      h2 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .subtitle {
+        font-size: 13.5px;
+        color: var(--text3);
+        margin-top: 4px;
+      }
+
+      /* Flash */
+      .flash {
+        background: rgba(34, 197, 94, 0.08);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border-radius: var(--radius);
+        padding: 12px 16px;
+        font-size: 13px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        animation: pageIn 0.2s ease;
+      }
+
+      /* Usage card */
+      .usage-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 18px 22px;
+        margin-bottom: 24px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .usage-section {
+      }
+      .usage-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        color: var(--text3);
+        margin-bottom: 7px;
+      }
+      .usage-row strong {
+        color: var(--text2);
+      }
+      .usage-bar {
+        height: 4px;
+        background: var(--border);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .usage-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        border-radius: 99px;
+        transition: width 0.6s ease;
+      }
+      .usage-meta {
+        font-size: 12px;
+        color: var(--text3);
+        margin-top: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .plan-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 9px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .plan-free {
+        background: rgba(113, 113, 122, 0.15);
+        color: var(--text3);
+      }
+      .plan-pro {
+        background: rgba(99, 102, 241, 0.12);
+        color: var(--accent2);
+      }
+      .plan-enterprise {
+        background: rgba(139, 92, 246, 0.12);
+        color: #a78bfa;
+      }
+
+      /* Dataset grid */
+      .datasets-grid {
+        display: grid;
+        gap: 12px;
+      }
+      .dataset-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        transition: all var(--transition);
+        position: relative;
+        overflow: hidden;
+        animation: cardIn 0.25s ease both;
+      }
+      .dataset-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: transparent;
+        transition: background var(--transition);
+      }
+      .dataset-card:hover {
+        border-color: var(--border2);
+        transform: translateX(2px);
+        box-shadow: var(--shadow);
+      }
+      .dataset-card.active {
+        border-color: var(--accent);
+        background: var(--adim);
+      }
+      .dataset-card.active::before {
+        background: var(--accent);
+      }
+
+      .ds-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: var(--adim);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+        border: 1px solid var(--adim2);
+        transition: transform var(--transition);
+      }
+      .dataset-card:hover .ds-icon {
+        transform: scale(1.05);
+      }
+      .ds-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .ds-name {
+        font-size: 14.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .active-badge {
+        font-size: 10px;
+        background: rgba(34, 197, 94, 0.12);
+        color: var(--ok);
+        border: 1px solid rgba(34, 197, 94, 0.25);
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      .ds-meta {
+        font-size: 12px;
+        color: var(--text3);
+        margin-top: 4px;
+      }
+      .ds-actions {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      /* Rename input */
+      .rename-form {
+        display: none;
+      }
+      .rename-input {
+        background: var(--input-bg);
+        border: 1.5px solid var(--accent);
+        border-radius: 7px;
+        color: var(--text);
+        padding: 5px 11px;
+        font-size: 13.5px;
+        font-family: inherit;
+        outline: none;
+        width: 200px;
+        box-shadow: 0 0 0 3px var(--adim);
+      }
+
+      /* Empty state */
+      .empty-state {
+        text-align: center;
+        padding: 72px 24px;
+        color: var(--text3);
+        animation: pageIn 0.3s ease both;
+      }
+      .empty-icon {
+        width: 72px;
+        height: 72px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 20px;
+      }
+      .empty-title {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 8px;
+      }
+      .empty-sub {
+        font-size: 13.5px;
+        margin-bottom: 24px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 768px) {
+        .topbar { transition:background .3s;
+      }
+          padding: 0 16px;
+        }
+        .page {
+          padding: 24px 16px;
+        }
+        .usage-card {
+          grid-template-columns: 1fr;
+        }
+        .ds-actions {
+          gap: 4px;
+        }
+        .ds-actions .btn-sm {
+          padding: 5px 9px;
+          font-size: 11px;
+        }
+        .nav-links {
+          display: none;
+        }
+      }
+      @media (max-width: 560px) {
+        .dataset-card {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .ds-actions {
+          width: 100%;
+        }
+        .page-header {
+          flex-direction: column;
+          gap: 14px;
+          align-items: flex-start;
+        }
+      }
+    
+      /* ── Enhanced Animations ── */
+      @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+      @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+      @keyframes statIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+      @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+      @keyframes cardHover{from{transform:none}to{transform:translateY(-2px)}}
+      body{animation:pageIn .25s ease both;}
+      *{transition-property:background-color,border-color,color,box-shadow,opacity;transition-duration:.2s;transition-timing-function:ease;}
+
+      </style>
+  </head>
+  <body>
+    <nav class="topbar">
+      <div class="topbar-left">
+        <div class="logo">N</div>
+        <span class="app-name">Nexus AI</span>
+        <div class="nav-sep"></div>
+        <nav class="nav-links">
+          <a href="/" class="nav-link">Chat</a>
+          <a href="/datasets" class="nav-link active">Datasets</a>
+          <a href="/settings" class="nav-link">Settings</a>
+          <a href="/logout" class="nav-link">Sign out</a>
+        </nav>
+      </div>
+      <a href="/upload-csv" class="btn btn-primary">+ Upload Dataset</a>
+    </nav>
+
+    <div class="page">
+      {% with messages = get_flashed_messages() %}{% for m in messages %}
+      <div class="flash">✓ {{ m }}</div>
+      {% endfor %}{% endwith %}
+
+      <div class="page-header">
+        <div>
+          <h2>Your Datasets</h2>
+          <div class="subtitle">
+            Upload CSVs and switch the active dataset for AI queries.
+          </div>
+        </div>
+        <a href="/upload-csv" class="btn btn-primary" style="flex-shrink: 0"
+          >+ Upload Dataset</a
+        >
+      </div>
+
+      <!-- Usage -->
+      <div class="usage-card">
+        <div class="usage-section">
+          <div class="usage-row">
+            <span>Messages today</span>
+            <span
+              ><strong>{{ g_usage.messages_today }}</strong> / {{
+              g_usage.messages_limit }}</span
+            >
+          </div>
+          <div class="usage-bar">
+            <div class="usage-fill" style="width:{{ g_usage.msg_pct }}%"></div>
+          </div>
+        </div>
+        <div class="usage-section">
+          <div class="usage-meta">
+            <span
+              >Plan:
+              <span class="plan-tag plan-{{ g_plan }}"
+                >{{ g_plan | capitalize }}</span
+              ></span
+            >
+            <span style="color: var(--text2)"
+              >{{ datasets | length }} / {{ g_limits.max_datasets }}
+              datasets</span
+            >
+          </div>
+          <div class="usage-bar" style="margin-top: 7px">
+            <div
+              class="usage-fill"
+              style="width:{{ [(datasets | length / g_limits.max_datasets * 100), 100] | min }}%;background:linear-gradient(90deg,var(--ok),#16a34a);"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Datasets list -->
+      <div class="datasets-grid">
+        {% if datasets %} {% for ds in datasets %}
+        <div
+          class="dataset-card {% if ds.is_active %}active{% endif %}"
+          id="card-{{ ds.id }}"
+        >
+          <div class="ds-icon">📊</div>
+          <div class="ds-info">
+            <div class="ds-name">
+              <span id="name-{{ ds.id }}">{{ ds.name }}</span>
+              {% if ds.is_active %}<span class="active-badge">● Active</span>{%
+              endif %}
+            </div>
+            <form class="rename-form" id="rename-{{ ds.id }}">
+              <input
+                class="rename-input"
+                type="text"
+                value="{{ ds.name }}"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();renameDs('{{ ds.id }}',this.value)}"
+                onblur="cancelRename('{{ ds.id }}')"
+              />
+            </form>
+            <div class="ds-meta">
+              {{ "{:,}".format(ds.row_count) }} rows · {{ ds.col_count }}
+              columns · {{ (ds.file_size / 1024)|round(1) }} KB · {{
+              ds.created_at.strftime('%b %d, %Y') if ds.created_at else '—' }}
+            </div>
+          </div>
+          <div class="ds-actions">
+            {% if not ds.is_active %}
+            <button
+              class="btn btn-sm btn-success"
+              onclick="activateDs('{{ ds.id }}')"
+            >
+              ▶ Use
+            </button>
+            {% endif %}
+            <a
+              href="/datasets/{{ ds.id }}/analytics"
+              class="btn btn-sm btn-ghost"
+              >Analytics</a
+            >
+            <button
+              class="btn btn-sm btn-ghost"
+              onclick="startRename('{{ ds.id }}')"
+            >
+              Rename
+            </button>
+            <a
+              href="/export/dataset-csv/{{ ds.id }}"
+              class="btn btn-sm btn-ghost"
+              >↓ CSV</a
+            >
+            <button
+              class="btn btn-sm btn-danger"
+              onclick="deleteDs('{{ ds.id }}','{{ ds.name }}')"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+        {% endfor %} {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">📂</div>
+          <div class="empty-title">No datasets yet</div>
+          <div class="empty-sub">
+            Upload a CSV to start querying your data with AI.
+          </div>
+          <a href="/upload-csv" class="btn btn-primary"
+            >Upload your first dataset</a
+          >
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Confirm modal -->
+    <div
+      id="modal-overlay"
+      style="
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(6px);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+      "
+    >
+      <div
+        style="
+          background: var(--card2);
+          border: 1px solid var(--border2);
+          border-radius: 20px;
+          padding: 28px;
+          max-width: 380px;
+          width: calc(100% - 32px);
+          transform: scale(0.93) translateY(10px);
+          transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+        "
+        id="modal-box"
+      >
+        <div
+          id="m-icon"
+          style="font-size: 32px; margin-bottom: 12px; text-align: center"
+        >
+          🗑️
+        </div>
+        <div
+          id="m-title"
+          style="
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 7px;
+            text-align: center;
+          "
+        ></div>
+        <div
+          id="m-msg"
+          style="
+            font-size: 13px;
+            color: var(--text2);
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 22px;
+          "
+        ></div>
+        <div style="display: flex; gap: 10px; justify-content: center">
+          <button
+            onclick="closeModal()"
+            style="
+              padding: 9px 22px;
+              border-radius: 9px;
+              font-size: 13px;
+              font-weight: 600;
+              cursor: pointer;
+              border: 1px solid var(--border);
+              background: var(--hover);
+              color: var(--text2);
+              font-family: inherit;
+              transition: all 0.15s;
+            "
+          >
+            Cancel
+          </button>
+          <button
+            id="m-confirm"
+            style="
+              padding: 9px 22px;
+              border-radius: 9px;
+              font-size: 13px;
+              font-weight: 600;
+              cursor: pointer;
+              border: none;
+              background: var(--danger);
+              color: #fff;
+              font-family: inherit;
+              transition: all 0.15s;
+            "
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+
+      /* ── Global Theme System ── */
+      const THEME_KEY = "nexus_theme";
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem(THEME_KEY, t);
+        const ld = document.getElementById("theme-icon-dark");
+        const ll = document.getElementById("theme-icon-light");
+        if (ld && ll) { ld.style.display=t==="dark"?"":"none"; ll.style.display=t==="dark"?"none":""; }
+        document.querySelectorAll(".theme-opt").forEach(e=>e.classList.remove("selected"));
+        const c = document.getElementById("opt-"+t);
+        if (c) c.classList.add("selected");
+      }
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }
+      function setTheme(t) { applyTheme(t); }
+      (function(){ applyTheme(localStorage.getItem(THEME_KEY) || "dark"); })();
+
+      const CSRF = document.cookie.match(/csrf[^=]*=([^;]+)/)?.[1] || "";
+
+      async function activateDs(id) {
+        const r = await fetch(`/datasets/${id}/activate`, {
+          method: "POST",
+          headers: { "X-CSRFToken": CSRF },
+        });
+        if (r.ok) {
+          showToast("Dataset activated!", "success");
+          setTimeout(() => location.reload(), 500);
+        }
+      }
+      function startRename(id) {
+        document.getElementById(`name-${id}`).style.display = "none";
+        const form = document.getElementById(`rename-${id}`);
+        form.style.display = "block";
+        form.querySelector("input").focus();
+        form.querySelector("input").select();
+      }
+      function cancelRename(id) {
+        setTimeout(() => {
+          document.getElementById(`name-${id}`).style.display = "";
+          document.getElementById(`rename-${id}`).style.display = "none";
+        }, 200);
+      }
+      async function renameDs(id, newName) {
+        const r = await fetch(`/datasets/${id}/rename`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF },
+          body: JSON.stringify({ name: newName }),
+        });
+        if (r.ok) {
+          document.getElementById(`name-${id}`).textContent = newName;
+          cancelRename(id);
+          showToast("Renamed successfully!", "success");
+        } else {
+          showToast("Rename failed", "error");
+        }
+      }
+
+      let _mcb = null;
+      function showConfirm(icon, title, msg, cb) {
+        document.getElementById("m-icon").textContent = icon;
+        document.getElementById("m-title").textContent = title;
+        document.getElementById("m-msg").innerHTML = msg;
+        _mcb = cb;
+        const ov = document.getElementById("modal-overlay");
+        ov.style.opacity = "1";
+        ov.style.pointerEvents = "all";
+        document.getElementById("modal-box").style.transform =
+          "scale(1) translateY(0)";
+      }
+      function closeModal() {
+        const ov = document.getElementById("modal-overlay");
+        ov.style.opacity = "0";
+        ov.style.pointerEvents = "none";
+        document.getElementById("modal-box").style.transform =
+          "scale(0.93) translateY(10px)";
+      }
+      document.getElementById("m-confirm").onclick = () => {
+        closeModal();
+        if (_mcb) _mcb();
+      };
+      document
+        .getElementById("modal-overlay")
+        .addEventListener("click", (e) => {
+          if (e.target.id === "modal-overlay") closeModal();
+        });
+
+      function deleteDs(id, name) {
+        showConfirm(
+          "🗑️",
+          "Delete Dataset",
+          `Delete "<strong>${name}</strong>"? This cannot be undone.`,
+          async () => {
+            const r = await fetch(`/datasets/${id}/delete`, {
+              method: "POST",
+              headers: { "X-CSRFToken": CSRF },
+            });
+            if (r.ok) {
+              const card = document.getElementById(`card-${id}`);
+              card.style.transition = "all 0.3s";
+              card.style.opacity = "0";
+              card.style.transform = "translateX(-10px)";
+              setTimeout(() => card.remove(), 300);
+              showToast("Dataset deleted.", "info");
+            } else {
+              showToast("Delete failed", "error");
+            }
+          },
+        );
+      }
+
+      /* Toast */
+      function showToast(msg, type = "info") {
+        const icons = { success: "✓", error: "⚠", info: "ℹ" };
+        const colors = {
+          success: "rgba(34,197,94,0.25)",
+          error: "rgba(239,68,68,0.25)",
+          info: "rgba(99,102,241,0.25)",
+        };
+        let ct = document.getElementById("toast-container");
+        if (!ct) {
+          ct = document.createElement("div");
+          ct.id = "toast-container";
+          ct.style.cssText =
+            "position:fixed;bottom:24px;right:24px;z-index:2000;display:flex;flex-direction:column;gap:8px;";
+          document.body.appendChild(ct);
+        }
+        const t = document.createElement("div");
+        t.style.cssText = `background:var(--card2);border:1px solid ${colors[type]};border-radius:10px;padding:11px 16px;font-size:13px;min-width:220px;box-shadow:0 8px 24px rgba(0,0,0,0.4);display:flex;align-items:center;gap:9px;animation:toastIn 0.25s ease;color:var(--text2);font-family:"Inter",sans-serif;`;
+        t.innerHTML = `<style>@keyframes toastIn{from{opacity:0;transform:translateX(15px);}to{opacity:1;transform:none;}}</style><span>${icons[type] || "ℹ"}</span><span>${msg}</span>`;
+        ct.appendChild(t);
+        setTimeout(() => {
+          t.style.transition = "opacity 0.3s";
+          t.style.opacity = "0";
+          setTimeout(() => t.remove(), 300);
+        }, 3000);
+      }
+    </script>
+  </body>
+</html>

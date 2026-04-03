@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+<script>
+  /* ── Global Theme ── */
+  (function(){
+    const t = localStorage.getItem("nexus_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Nexus AI – Settings</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <style>
+      /* ══════════════════════════════════════════════════════
+         THEME SYSTEM (same CSS variables as index.html)
+      ══════════════════════════════════════════════════════ */
+      :root,
+      [data-theme="dark"] {
+        --bg: #09090b;
+        --card: #0f0f12;
+        --card2: #131316;
+        --border: #27272a;
+        --border2: #3f3f46;
+        --text: #fafafa;
+        --text2: #a1a1aa;
+        --text3: #71717a;
+        --accent: #6366f1;
+        --accent2: #818cf8;
+        --adim: rgba(99, 102, 241, 0.1);
+        --ok: #22c55e;
+        --danger: #ef4444;
+        --warn: #f59e0b;
+        --hover: rgba(255, 255, 255, 0.04);
+        --hover2: rgba(255, 255, 255, 0.06);
+        --input-bg: #0c0c0e;
+        --radius: 12px;
+        --radius-lg: 16px;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      [data-theme="light"] {
+        --bg: #f8f8fb;
+        --card: #ffffff;
+        --card2: #f4f4f8;
+        --border: #e4e4e7;
+        --border2: #d1d1d6;
+        --text: #09090b;
+        --text2: #52525b;
+        --text3: #a1a1aa;
+        --accent: #6366f1;
+        --accent2: #4f46e5;
+        --adim: rgba(99, 102, 241, 0.08);
+        --ok: #16a34a;
+        --danger: #dc2626;
+        --hover: rgba(0, 0, 0, 0.03);
+        --hover2: rgba(0, 0, 0, 0.05);
+        --input-bg: #f0f0f4;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        transition-property: background-color, border-color, color;
+        transition-duration: 0.2s;
+        transition-timing-function: ease;
+      }
+      body {
+        transition:background .3s,color .3s;
+        font-family:
+          "Inter",
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 99px;
+      }
+
+      @keyframes pageIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ── Topbar ── */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        height: 56px;
+        background: rgba(9, 9, 11, 0.88);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      [data-theme="light"] .topbar {
+        background: rgba(248, 248, 251, 0.92);
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 14px;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+        user-select: none;
+        color: #fff;
+      }
+      .app-name {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .nav-sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+      }
+      .nav-links {
+        display: flex;
+        gap: 2px;
+      }
+      .nav-link {
+        padding: 7px 12px;
+        font-size: 13px;
+        color: var(--text3);
+        text-decoration: none;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all var(--transition);
+      }
+      .nav-link:hover {
+        background: var(--hover2);
+        color: var(--text2);
+      }
+
+      /* Theme toggle */
+      .theme-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        cursor: pointer;
+        color: var(--text3);
+        transition: all var(--transition);
+      }
+      .theme-toggle:hover {
+        border-color: var(--border2);
+        color: var(--text2);
+        background: var(--hover);
+      }
+
+      /* ── Layout ── */
+      .layout {
+        display: flex;
+        max-width: 940px;
+        margin: 0 auto;
+        padding: 32px 24px;
+        gap: 28px;
+        animation: pageIn 0.25s ease both;
+      }
+
+      /* ── Settings nav ── */
+      .settings-nav {
+        width: 210px;
+        flex-shrink: 0;
+      }
+      .settings-nav-title {
+        font-size: 11px;
+        color: var(--text3);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 10px;
+        padding: 0 10px;
+      }
+      .s-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        color: var(--text3);
+        cursor: pointer;
+        transition: all var(--transition);
+        text-decoration: none;
+        margin-bottom: 2px;
+        border: 1px solid transparent;
+      }
+      .s-nav-item:hover {
+        background: var(--hover2);
+        color: var(--text2);
+      }
+      .s-nav-item.active {
+        background: var(--adim);
+        color: var(--text);
+        border-color: rgba(99, 102, 241, 0.2);
+      }
+      .s-nav-icon {
+        width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      /* ── Content ── */
+      .settings-content {
+        flex: 1;
+        min-width: 0;
+      }
+      .settings-header {
+        margin-bottom: 28px;
+      }
+      .settings-header h2 {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .settings-header p {
+        font-size: 13.5px;
+        color: var(--text3);
+        margin-top: 4px;
+      }
+
+      /* Flash */
+      .flash {
+        background: rgba(34, 197, 94, 0.08);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border-radius: var(--radius);
+        padding: 12px 16px;
+        font-size: 13px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .flash-err {
+        background: rgba(239, 68, 68, 0.08);
+        border-color: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+      }
+
+      /* Section */
+      .section {
+        margin-bottom: 24px;
+      }
+      .section-label {
+        font-size: 11px;
+        color: var(--text3);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* Card */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        margin-bottom: 14px;
+      }
+      .card-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        transition: background var(--transition);
+      }
+      [data-theme="light"] .card-row {
+        border-bottom-color: rgba(0, 0, 0, 0.05);
+      }
+      .card-row:last-child {
+        border-bottom: none;
+      }
+      .card-row:hover {
+        background: var(--hover);
+      }
+      .card-row-label {
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .card-row-sub {
+        font-size: 12px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+
+      /* Form */
+      .card-form {
+        padding: 20px;
+      }
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-group:last-child {
+        margin-bottom: 0;
+      }
+      label {
+        display: block;
+        font-size: 11.5px;
+        color: var(--text3);
+        margin-bottom: 7px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      input[type="text"],
+      input[type="email"],
+      select {
+        width: 100%;
+        padding: 10px 13px;
+        background: var(--input-bg);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text);
+        font-size: 13.5px;
+        font-family: inherit;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      input:focus,
+      select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--adim);
+      }
+      select {
+        cursor: pointer;
+      }
+      select option {
+        background: var(--card);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: var(--radius);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all var(--transition);
+        border: none;
+        font-family: inherit;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+      }
+      .btn-primary:hover {
+        background: #5254cc;
+        transform: translateY(-1px);
+      }
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--text2);
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        border-color: var(--border2);
+        color: var(--text);
+        background: var(--hover);
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+      }
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.18);
+      }
+
+      /* Plan tag */
+      .plan-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .plan-free {
+        background: rgba(113, 113, 122, 0.15);
+        color: var(--text3);
+      }
+      .plan-pro {
+        background: rgba(99, 102, 241, 0.12);
+        color: var(--accent2);
+      }
+      .plan-enterprise {
+        background: rgba(139, 92, 246, 0.12);
+        color: #a78bfa;
+      }
+
+      /* Quota bar */
+      .quota-bar {
+        height: 4px;
+        background: var(--border);
+        border-radius: 99px;
+        overflow: hidden;
+        margin-top: 7px;
+        width: 100%;
+      }
+      .quota-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        border-radius: 99px;
+        transition: width 0.6s ease;
+      }
+
+      /* Feature list */
+      .feature-list {
+        padding: 0 20px 16px;
+      }
+      .feature-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        font-size: 13px;
+      }
+      [data-theme="light"] .feature-row {
+        border-bottom-color: rgba(0, 0, 0, 0.05);
+      }
+      .feature-row:last-child {
+        border-bottom: none;
+      }
+      .feature-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: var(--hover2);
+        color: var(--text2);
+      }
+      .feature-text {
+        flex: 1;
+      }
+      .feature-name {
+        font-weight: 500;
+      }
+      .feature-sub {
+        font-size: 11.5px;
+        color: var(--text3);
+        margin-top: 1px;
+      }
+      .feature-val {
+        color: var(--text2);
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+
+      /* Theme selector cards */
+      .theme-options {
+        display: flex;
+        gap: 12px;
+        padding: 16px 20px;
+      }
+      .theme-opt {
+        flex: 1;
+        border: 2px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        cursor: pointer;
+        transition: all var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--hover);
+      }
+      .theme-opt:hover {
+        border-color: var(--border2);
+      }
+      .theme-opt.selected {
+        border-color: var(--accent);
+        background: var(--adim);
+      }
+      .theme-preview {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+      .theme-preview.dark-preview {
+        background: #09090b;
+        border: 1px solid #27272a;
+        color: #fafafa;
+      }
+      .theme-preview.light-preview {
+        background: #f8f8fb;
+        border: 1px solid #e4e4e7;
+        color: #09090b;
+      }
+      .theme-opt-label {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .theme-opt-sub {
+        font-size: 11.5px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .theme-check {
+        margin-left: auto;
+        color: var(--accent);
+        display: none;
+      }
+      .theme-opt.selected .theme-check {
+        display: flex;
+      }
+
+      /* Member list */
+      .member-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        transition: background var(--transition);
+      }
+      [data-theme="light"] .member-row {
+        border-bottom-color: rgba(0, 0, 0, 0.05);
+      }
+      .member-row:last-child {
+        border-bottom: none;
+      }
+      .member-row:hover {
+        background: var(--hover);
+      }
+      .member-av {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+        user-select: none;
+        color: #fff;
+      }
+      .member-name {
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .member-email {
+        font-size: 12px;
+        color: var(--text3);
+      }
+      .role-badge {
+        font-size: 10.5px;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: var(--hover2);
+        color: var(--text3);
+        border: 1px solid var(--border);
+        font-weight: 600;
+      }
+
+      /* API key rows */
+      .key-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        transition: background var(--transition);
+      }
+      [data-theme="light"] .key-row {
+        border-bottom-color: rgba(0, 0, 0, 0.05);
+      }
+      .key-row:last-child {
+        border-bottom: none;
+      }
+      .key-row:hover {
+        background: var(--hover);
+      }
+      .key-icon {
+        width: 32px;
+        height: 32px;
+        background: var(--hover2);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: var(--text2);
+      }
+      .key-info {
+        flex: 1;
+      }
+      .key-name {
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .key-prefix {
+        font-family: monospace;
+        font-size: 12px;
+        color: var(--text3);
+      }
+      .key-last {
+        font-size: 11.5px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+
+      /* Invite dropdown */
+      .invite-wrap {
+        position: relative;
+      }
+      .invite-drop {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        background: var(--card2);
+        border: 1px solid var(--border2);
+        border-radius: var(--radius-lg);
+        padding: 18px;
+        width: 268px;
+        z-index: 50;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+        display: none;
+        animation: pageIn 0.18s ease;
+      }
+      .invite-drop.open {
+        display: block;
+      }
+
+      @media (max-width: 768px) {
+        .topbar {
+          padding: 0 16px;
+        }
+        .layout {
+          flex-direction: column;
+          padding: 24px 16px;
+          gap: 20px;
+        }
+        .settings-nav {
+          width: 100%;
+          display: flex;
+          flex-direction: row;
+          overflow-x: auto;
+          gap: 4px;
+          padding-bottom: 4px;
+        }
+        .settings-nav-title {
+          display: none;
+        }
+        .s-nav-item {
+          display: inline-flex;
+          white-space: nowrap;
+        }
+        .nav-links {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Topbar -->
+    <nav class="topbar">
+      <div class="topbar-left">
+        <div class="logo">N</div>
+        <span class="app-name">Settings</span>
+        <div class="nav-sep"></div>
+        <nav class="nav-links">
+          <a href="/" class="nav-link">
+            <i data-lucide="message-square" width="13" height="13"></i>
+            Chat
+          </a>
+          <a href="/datasets" class="nav-link">
+            <i data-lucide="database" width="13" height="13"></i>
+            Datasets
+          </a>
+          {% if current_user.is_admin %}
+          <a href="/admin" class="nav-link">
+            <i data-lucide="shield" width="13" height="13"></i>
+            Admin
+          </a>
+          {% endif %}
+          <a href="/logout" class="nav-link">
+            <i data-lucide="log-out" width="13" height="13"></i>
+            Sign out
+          </a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <button
+          class="theme-toggle"
+          onclick="toggleTheme()"
+          title="Toggle theme"
+        >
+          <i
+            data-lucide="sun"
+            width="15"
+            height="15"
+            id="theme-icon-light"
+            style="display: none"
+          ></i>
+          <i data-lucide="moon" width="15" height="15" id="theme-icon-dark"></i>
+        </button>
+      </div>
+    </nav>
+
+    <div class="layout">
+      <!-- Side nav -->
+      <div class="settings-nav">
+        <div class="settings-nav-title">Settings</div>
+        <a href="#plan" class="s-nav-item active">
+          <span class="s-nav-icon"
+            ><i data-lucide="credit-card" width="15" height="15"></i
+          ></span>
+          Plan &amp; Usage
+        </a>
+        <a href="#appearance" class="s-nav-item">
+          <span class="s-nav-icon"
+            ><i data-lucide="palette" width="15" height="15"></i
+          ></span>
+          Appearance
+        </a>
+        <a href="#security" class="s-nav-item">
+          <span class="s-nav-icon"
+            ><i data-lucide="lock" width="15" height="15"></i
+          ></span>
+          Security
+        </a>
+        {% if g_limits.api_access %}
+        <a href="#api" class="s-nav-item">
+          <span class="s-nav-icon"
+            ><i data-lucide="zap" width="15" height="15"></i
+          ></span>
+          API Keys
+        </a>
+        {% endif %}
+        <a href="#workspaces" class="s-nav-item">
+          <span class="s-nav-icon"
+            ><i data-lucide="layout-grid" width="15" height="15"></i
+          ></span>
+          Workspaces
+        </a>
+      </div>
+
+      <!-- Content -->
+      <div class="settings-content">
+        {% with messages = get_flashed_messages() %}{% for m in messages %}
+        <div
+          class="flash {% if 'failed' in m.lower() or 'error' in m.lower() %}flash-err{% endif %}"
+        >
+          <i
+            data-lucide="{% if 'failed' in m.lower() or 'error' in m.lower() %}alert-circle{% else %}check-circle{% endif %}"
+            width="15"
+            height="15"
+          ></i>
+          {{ m }}
+        </div>
+        {% endfor %}{% endwith %}
+
+        <div class="settings-header">
+          <h2>Account Settings</h2>
+          <p>
+            Manage your account, appearance, security, and workspace settings.
+          </p>
+        </div>
+
+        <!-- Plan & Usage -->
+        <div class="section" id="plan">
+          <div class="section-label">Plan &amp; Usage</div>
+          <div class="card">
+            <div class="card-row">
+              <div>
+                <div class="card-row-label">Current Plan</div>
+                <div class="card-row-sub">
+                  Your subscription tier and limits
+                </div>
+              </div>
+              <span class="plan-tag plan-{{ g_plan }}"
+                >{{ g_plan|capitalize }}</span
+              >
+            </div>
+            <div class="feature-list">
+              <div class="feature-row">
+                <div class="feature-icon">
+                  <i data-lucide="message-circle" width="14" height="14"></i>
+                </div>
+                <div class="feature-text">
+                  <div class="feature-name">Messages today</div>
+                  <div class="quota-bar">
+                    <div
+                      class="quota-fill"
+                      style="width:{{ g_usage.msg_pct }}%"
+                    ></div>
+                  </div>
+                </div>
+                <div class="feature-val">
+                  {{ g_usage.messages_today }} / {{ g_usage.messages_limit }}
+                </div>
+              </div>
+              <div class="feature-row">
+                <div class="feature-icon">
+                  <i data-lucide="database" width="14" height="14"></i>
+                </div>
+                <div class="feature-text">
+                  <div class="feature-name">Max datasets</div>
+                </div>
+                <div class="feature-val">{{ g_limits.max_datasets }}</div>
+              </div>
+              <div class="feature-row">
+                <div class="feature-icon">
+                  <i data-lucide="file" width="14" height="14"></i>
+                </div>
+                <div class="feature-text">
+                  <div class="feature-name">Max file size</div>
+                </div>
+                <div class="feature-val">{{ g_limits.max_file_mb }} MB</div>
+              </div>
+              <div class="feature-row">
+                <div class="feature-icon">
+                  <i data-lucide="zap" width="14" height="14"></i>
+                </div>
+                <div class="feature-text">
+                  <div class="feature-name">API access</div>
+                </div>
+                <div
+                  class="feature-val"
+                  style="color:{% if g_limits.api_access %}var(--ok){% else %}var(--text3){% endif %}"
+                >
+                  {% if g_limits.api_access %}Enabled{% else %}Pro+ only{% endif
+                  %}
+                </div>
+              </div>
+              <div class="feature-row">
+                <div class="feature-icon">
+                  <i data-lucide="users" width="14" height="14"></i>
+                </div>
+                <div class="feature-text">
+                  <div class="feature-name">Team members</div>
+                </div>
+                <div class="feature-val">{{ g_limits.team_members }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance / Theme -->
+        <div class="section" id="appearance">
+          <div class="section-label">Appearance</div>
+          <div class="card">
+            <div class="card-row" style="border-bottom: none">
+              <div>
+                <div class="card-row-label">Theme</div>
+                <div class="card-row-sub">
+                  Choose your preferred color scheme. Applies across all pages
+                  instantly.
+                </div>
+              </div>
+            </div>
+            <div class="theme-options">
+              <div class="theme-opt" id="opt-dark" onclick="setTheme('dark')">
+                <div class="theme-preview dark-preview">
+                  <i data-lucide="moon" width="14" height="14"></i>
+                </div>
+                <div>
+                  <div class="theme-opt-label">Dark</div>
+                  <div class="theme-opt-sub">Easy on the eyes</div>
+                </div>
+                <div class="theme-check">
+                  <i data-lucide="check" width="15" height="15"></i>
+                </div>
+              </div>
+              <div class="theme-opt" id="opt-light" onclick="setTheme('light')">
+                <div class="theme-preview light-preview">
+                  <i data-lucide="sun" width="14" height="14"></i>
+                </div>
+                <div>
+                  <div class="theme-opt-label">Light</div>
+                  <div class="theme-opt-sub">Clean and bright</div>
+                </div>
+                <div class="theme-check">
+                  <i data-lucide="check" width="15" height="15"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security -->
+        <div class="section" id="security">
+          <div class="section-label">Security</div>
+          <div class="card">
+            <div class="card-row">
+              <div>
+                <div class="card-row-label">Two-Factor Authentication</div>
+                <div class="card-row-sub">
+                  {% if current_user.twofa_enabled %}
+                  <span style="color: var(--ok)">● Enabled</span> — Using
+                  authenticator app {% else %}
+                  <span style="color: var(--text3)">● Disabled</span> — Add
+                  extra security to your account {% endif %}
+                </div>
+              </div>
+              {% if current_user.twofa_enabled %}
+              <form method="POST" action="/settings/2fa/disable">
+                <input
+                  type="hidden"
+                  name="csrf_token"
+                  value="{{ csrf_token() }}"
+                />
+                <button type="submit" class="btn btn-sm btn-danger">
+                  <i data-lucide="shield-off" width="12" height="12"></i>
+                  Disable 2FA
+                </button>
+              </form>
+              {% else %}
+              <a href="/settings/2fa" class="btn btn-sm btn-ghost">
+                <i data-lucide="shield-check" width="12" height="12"></i>
+                Enable 2FA
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- API Keys -->
+        {% if g_limits.api_access %}
+        <div class="section" id="api">
+          <div class="section-label">API Keys</div>
+          <div class="card">
+            {% if api_keys %} {% for key in api_keys %}
+            <div class="key-row">
+              <div class="key-icon">
+                <i data-lucide="key" width="14" height="14"></i>
+              </div>
+              <div class="key-info">
+                <div class="key-name">{{ key.name }}</div>
+                <div class="key-prefix">{{ key.prefix }}••••••••</div>
+                <div class="key-last">
+                  Last used: {{ key.last_used.strftime('%b %d') if key.last_used
+                  else 'Never' }}
+                </div>
+              </div>
+            </div>
+            {% endfor %} {% else %}
+            <div
+              style="
+                padding: 18px 20px;
+                font-size: 13.5px;
+                color: var(--text3);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+              "
+            >
+              <i data-lucide="key" width="14" height="14"></i>
+              No API keys yet.
+            </div>
+            {% endif %}
+            <div
+              style="
+                padding: 14px 20px;
+                border-top: 1px solid rgba(255, 255, 255, 0.04);
+              "
+            >
+              <a href="/settings/api-keys" class="btn btn-sm btn-ghost">
+                <i data-lucide="arrow-right" width="12" height="12"></i>
+                Manage API Keys
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Workspaces -->
+        <div class="section" id="workspaces">
+          <div class="section-label">Workspaces</div>
+          {% for ws in workspaces %}
+          <div class="card" style="margin-bottom: 12px">
+            <div class="card-row">
+              <div>
+                <div class="card-row-label">{{ ws.name }}</div>
+                <div class="card-row-sub">Role: {{ ws.role }}</div>
+              </div>
+              {% if ws.role in ['owner','admin'] %}
+              <div class="invite-wrap">
+                <button
+                  class="btn btn-sm btn-ghost"
+                  onclick="toggleInvite(this)"
+                >
+                  <i data-lucide="user-plus" width="12" height="12"></i>
+                  Invite
+                </button>
+                <div class="invite-drop">
+                  <form method="POST" action="/workspaces/{{ ws.id }}/invite">
+                    <input
+                      type="hidden"
+                      name="csrf_token"
+                      value="{{ csrf_token() }}"
+                    />
+                    <div class="form-group">
+                      <label>Email</label>
+                      <input
+                        type="email"
+                        name="email"
+                        placeholder="colleague@company.com"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label>Role</label>
+                      <select name="role">
+                        <option value="viewer">Viewer</option>
+                        <option value="admin">Admin</option>
+                      </select>
+                    </div>
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      style="width: 100%"
+                    >
+                      <i data-lucide="send" width="13" height="13"></i>
+                      Send Invite
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+            {% if ws.members %}
+            <div>
+              {% for m in ws.members %}
+              <div class="member-row">
+                <div class="member-av">{{ m.name[0].upper() }}</div>
+                <div style="flex: 1">
+                  <div class="member-name">{{ m.name }}</div>
+                  <div class="member-email">{{ m.email }}</div>
+                </div>
+                <span class="role-badge">{{ m.role }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+          <div class="card">
+            <div style="padding: 18px 20px">
+              <div
+                style="
+                  font-size: 13.5px;
+                  font-weight: 500;
+                  margin-bottom: 12px;
+                  display: flex;
+                  align-items: center;
+                  gap: 7px;
+                "
+              >
+                <i
+                  data-lucide="plus-circle"
+                  width="14"
+                  height="14"
+                  style="color: var(--accent2)"
+                ></i>
+                Create new workspace
+              </div>
+              <form
+                method="POST"
+                action="/workspaces/create"
+                style="display: flex; gap: 10px"
+              >
+                <input
+                  type="hidden"
+                  name="csrf_token"
+                  value="{{ csrf_token() }}"
+                />
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Workspace name"
+                  required
+                  style="flex: 1"
+                />
+                <button type="submit" class="btn btn-primary">
+                  <i data-lucide="plus" width="13" height="13"></i>
+                  Create
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      lucide.createIcons();
+
+      /* ══════════════════════════════════════════════════════
+         GLOBAL THEME SYSTEM
+         Same key as index.html so theme persists across pages
+      ══════════════════════════════════════════════════════ */
+      const THEME_KEY = "nexus_theme";
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem(THEME_KEY, theme);
+        // Toggle topbar icons
+        const dark = document.getElementById("theme-icon-dark");
+        const light = document.getElementById("theme-icon-light");
+        if (dark && light) {
+          if (theme === "dark") {
+            dark.style.display = "";
+            light.style.display = "none";
+          } else {
+            dark.style.display = "none";
+            light.style.display = "";
+          }
+        }
+        // Update theme selector cards
+        document
+          .querySelectorAll(".theme-opt")
+          .forEach((el) => el.classList.remove("selected"));
+        const card = document.getElementById(`opt-${theme}`);
+        if (card) card.classList.add("selected");
+      }
+
+      function toggleTheme() {
+        const cur =
+          document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }
+
+      function setTheme(theme) {
+        applyTheme(theme);
+      }
+
+      // Apply saved theme on load
+      (function () {
+        const saved = localStorage.getItem(THEME_KEY);
+        applyTheme(saved || "dark");
+      })();
+
+      /* Sidebar nav active states via scroll intersection */
+      const navItems = document.querySelectorAll(".s-nav-item");
+      navItems.forEach((item) => {
+        item.addEventListener("click", () => {
+          navItems.forEach((n) => n.classList.remove("active"));
+          item.classList.add("active");
+        });
+      });
+
+      function toggleInvite(btn) {
+        const drop = btn.nextElementSibling;
+        drop.classList.toggle("open");
+      }
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".invite-wrap"))
+          document
+            .querySelectorAll(".invite-drop")
+            .forEach((d) => d.classList.remove("open"));
+      });
+    </script>
+  </body>
+</html>

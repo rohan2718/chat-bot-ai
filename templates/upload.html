@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+<script>
+  /* ── Global Theme ── */
+  (function(){
+    const t = localStorage.getItem("nexus_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Nexus AI – Upload Dataset</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      
+    :root,[data-theme="dark"]{
+      --bg:#09090b;--card:#0f0f12;--card2:#131316;
+      --border:#27272a;--border2:#3f3f46;
+      --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+      --accent:#6366f1;--accent2:#818cf8;
+      --adim:rgba(99,102,241,.10);--adim2:rgba(99,102,241,.18);
+      --ok:#22c55e;--danger:#ef4444;--warn:#f59e0b;
+      --hover:rgba(255,255,255,.04);--hover2:rgba(255,255,255,.07);
+      --input-bg:#0c0c0e;
+      --radius:12px;--radius-lg:16px;
+      --shadow:0 4px 16px rgba(0,0,0,.5);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.6);
+      --transition:.18s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="light"]{
+      --bg:#f8f8fb;--card:#ffffff;--card2:#f4f4f8;
+      --border:#e4e4e7;--border2:#d1d1d6;
+      --text:#09090b;--text2:#52525b;--text3:#a1a1aa;
+      --accent:#6366f1;--accent2:#4f46e5;
+      --adim:rgba(99,102,241,.08);--adim2:rgba(99,102,241,.14);
+      --ok:#16a34a;--danger:#dc2626;--warn:#d97706;
+      --hover:rgba(0,0,0,.03);--hover2:rgba(0,0,0,.05);
+      --input-bg:#f0f0f4;
+      --shadow:0 4px 16px rgba(0,0,0,.08);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.15);
+    }
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        transition:background .3s,color .3s;
+        font-family:
+          "Inter",
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      @keyframes pageIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* Topbar */
+      .topbar { transition:background .3s;
+      }
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        height: 56px;
+        background: rgba(9, 9, 11, 0.88);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+      }
+      .app-name {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .nav-sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+      }
+      .nav-links {
+        display: flex;
+        gap: 2px;
+      }
+      .nav-link {
+        padding: 7px 12px;
+        font-size: 13px;
+        color: var(--text3);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all var(--transition);
+      }
+      .nav-link:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text2);
+      }
+
+      /* Page */
+      .page {
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 40px 24px;
+        animation: pageIn 0.28s ease both;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text3);
+        font-size: 13px;
+        text-decoration: none;
+        margin-bottom: 24px;
+        transition: color var(--transition);
+      }
+      .back:hover {
+        color: var(--accent2);
+      }
+      h2 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 5px;
+      }
+      .subtitle {
+        font-size: 13.5px;
+        color: var(--text3);
+        margin-bottom: 28px;
+      }
+
+      /* Messages */
+      .message {
+        padding: 12px 16px;
+        border-radius: var(--radius);
+        font-size: 13px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        animation: pageIn 0.2s ease;
+      }
+      .message.success {
+        background: rgba(34, 197, 94, 0.08);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+        color: #86efac;
+      }
+      .message.error {
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+      }
+
+      /* Card */
+      .card{transition:box-shadow .2s,border-color .2s;}
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(99, 102, 241, 0.4),
+          transparent
+        );
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        font-size: 11.5px;
+        color: var(--text3);
+        margin-bottom: 7px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      input[type="text"] {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--input-bg);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      input[type="text"]:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--adim);
+      }
+      input::placeholder {
+        color: var(--text3);
+      }
+
+      /* Drop zone */
+      .drop-zone {
+        border: 2px dashed var(--border);
+        border-radius: var(--radius-lg);
+        padding: 48px 28px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.22s ease;
+        position: relative;
+        overflow: hidden;
+        background: var(--input-bg);
+      }
+      .drop-zone::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--adim), transparent);
+        opacity: 0;
+        transition: opacity 0.22s;
+      }
+      .drop-zone:hover,
+      .drop-zone.dragover {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--adim);
+      }
+      .drop-zone:hover::before,
+      .drop-zone.dragover::before {
+        opacity: 1;
+      }
+      .drop-zone.has-file {
+        border-color: var(--ok);
+        border-style: solid;
+        background: rgba(34, 197, 94, 0.04);
+      }
+      .drop-zone.has-file::before {
+        opacity: 0;
+      }
+      .drop-icon {
+        width: 56px;
+        height: 56px;
+        background: var(--adim);
+        border: 1px solid var(--adim2);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin: 0 auto 14px;
+        transition: transform 0.2s;
+      }
+      .drop-zone:hover .drop-icon,
+      .drop-zone.dragover .drop-icon {
+        transform: scale(1.06);
+      }
+      .drop-title {
+        font-size: 14.5px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--text);
+      }
+      .drop-sub {
+        font-size: 12.5px;
+        color: var(--text3);
+      }
+      .drop-file-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ok);
+        margin-top: 6px;
+      }
+      .drop-link {
+        color: var(--accent2);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 12px 22px;
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        font-family: inherit;
+        transition: all var(--transition);
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #6366f1, #7c3aed);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+      }
+      .btn-primary::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.1),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+      }
+      .btn-primary:hover::before {
+        opacity: 1;
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+      .btn-success {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+      }
+      .btn-success:hover {
+        transform: translateY(-1px);
+      }
+
+      /* Progress bar (shown during upload) */
+      .upload-progress {
+        display: none;
+        margin-top: 14px;
+      }
+      .progress-bar {
+        height: 4px;
+        background: var(--border);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        border-radius: 99px;
+        width: 0;
+        transition: width 0.3s ease;
+      }
+      .progress-text {
+        font-size: 12px;
+        color: var(--text3);
+        margin-top: 6px;
+        text-align: center;
+      }
+
+      /* Post-upload analytics link */
+      .analytics-cta {
+        margin-top: 22px;
+        text-align: center;
+      }
+
+      @media (max-width: 640px) {
+        .topbar { transition:background .3s;
+      }
+          padding: 0 16px;
+        }
+        .page {
+          padding: 28px 16px;
+        }
+        .nav-links {
+          display: none;
+        }
+      }
+    
+      /* ── Enhanced Animations ── */
+      @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+      @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+      @keyframes statIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+      @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+      @keyframes cardHover{from{transform:none}to{transform:translateY(-2px)}}
+      body{animation:pageIn .25s ease both;}
+      *{transition-property:background-color,border-color,color,box-shadow,opacity;transition-duration:.2s;transition-timing-function:ease;}
+
+      </style>
+  </head>
+  <body>
+    <nav class="topbar">
+      <div class="topbar-left">
+        <div class="logo">N</div>
+        <span class="app-name">Nexus AI</span>
+        <div class="nav-sep"></div>
+        <nav class="nav-links">
+          <a href="/" class="nav-link">Chat</a>
+          <a href="/datasets" class="nav-link">Datasets</a>
+        </nav>
+      </div>
+    </nav>
+
+    <div class="page">
+      <a href="/datasets" class="back">← Back to Datasets</a>
+      <h2>Upload Dataset</h2>
+      <div class="subtitle">Upload a CSV file to start querying with AI.</div>
+
+      {% if message %}
+      <div class="message {% if error %}error{% else %}success{% endif %}">
+        {% if error %}⚠{% else %}✓{% endif %} {{ message|safe }}
+      </div>
+      {% endif %}
+
+      <div class="card">
+        <form
+          method="POST"
+          enctype="multipart/form-data"
+          id="upload-form"
+          onsubmit="startUpload()"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="form-group">
+            <label>Dataset Name (optional)</label>
+            <input
+              type="text"
+              name="dataset_name"
+              placeholder="e.g. Sales Q4 2024"
+            />
+          </div>
+          <div class="form-group">
+            <label>CSV File</label>
+            <div
+              class="drop-zone"
+              id="drop-zone"
+              onclick="document.getElementById('csv-input').click()"
+            >
+              <div class="drop-icon">📂</div>
+              <div class="drop-title">Drop your CSV here</div>
+              <div class="drop-sub" id="drop-text">
+                or <span class="drop-link">browse to upload</span>
+              </div>
+              <div
+                class="drop-file-name"
+                id="file-selected"
+                style="display: none"
+              ></div>
+              <input
+                type="file"
+                name="csv_file"
+                id="csv-input"
+                accept=".csv"
+                required
+                style="display: none"
+              />
+            </div>
+            <div
+              style="font-size: 11.5px; color: var(--text3); margin-top: 7px"
+            >
+              Supports CSV files up to {{ g_limits.max_file_mb if g_limits else
+              10 }} MB
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            ⬆ Upload Dataset
+          </button>
+          <div class="upload-progress" id="upload-progress">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text">Processing dataset…</div>
+          </div>
+        </form>
+      </div>
+
+      {% if dataset %}
+      <div class="analytics-cta">
+        <a href="/datasets/{{ dataset.id }}/analytics" class="btn btn-success"
+          >View Analytics →</a
+        >
+      </div>
+      {% endif %}
+    </div>
+
+    <script>
+
+      /* ── Global Theme System ── */
+      const THEME_KEY = "nexus_theme";
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem(THEME_KEY, t);
+        const ld = document.getElementById("theme-icon-dark");
+        const ll = document.getElementById("theme-icon-light");
+        if (ld && ll) { ld.style.display=t==="dark"?"":"none"; ll.style.display=t==="dark"?"none":""; }
+        document.querySelectorAll(".theme-opt").forEach(e=>e.classList.remove("selected"));
+        const c = document.getElementById("opt-"+t);
+        if (c) c.classList.add("selected");
+      }
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }
+      function setTheme(t) { applyTheme(t); }
+      (function(){ applyTheme(localStorage.getItem(THEME_KEY) || "dark"); })();
+
+      const input = document.getElementById("csv-input");
+      const zone = document.getElementById("drop-zone");
+      const label = document.getElementById("drop-text");
+      const fname = document.getElementById("file-selected");
+
+      function selectFile(file) {
+        if (!file) return;
+        zone.classList.add("has-file");
+        zone.querySelector(".drop-icon").textContent = "✓";
+        zone.querySelector(".drop-title").textContent = "File selected";
+        label.style.display = "none";
+        fname.style.display = "block";
+        fname.textContent =
+          file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
+      }
+
+      input.addEventListener("change", () => selectFile(input.files[0]));
+
+      zone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        zone.classList.add("dragover");
+      });
+      zone.addEventListener("dragleave", () =>
+        zone.classList.remove("dragover"),
+      );
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("dragover");
+        const dt = e.dataTransfer;
+        if (dt.files.length) {
+          const transfer = new DataTransfer();
+          transfer.items.add(dt.files[0]);
+          input.files = transfer.files;
+          selectFile(dt.files[0]);
+        }
+      });
+
+      function startUpload() {
+        if (!input.files.length) return;
+        document.getElementById("submit-btn").disabled = true;
+        document.getElementById("submit-btn").textContent = "Uploading…";
+        const prog = document.getElementById("upload-progress");
+        prog.style.display = "block";
+        let w = 0;
+        const fill = document.getElementById("progress-fill");
+        const t = setInterval(() => {
+          w = Math.min(w + Math.random() * 15, 85);
+          fill.style.width = w + "%";
+          if (w >= 85) clearInterval(t);
+        }, 200);
+      }
+    </script>
+  </body>
+</html>

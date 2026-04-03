@@ -1,0 +1,37 @@
+[tool.poetry]
+name = "nexus-ai"
+version = "0.1.0"
+package-mode = false        
+description = "Nexus AI — an intelligent chat assistant with dataset analysis, workspaces, and API key support."
+authors = ["Your Name <you@example.com>"]
+readme = "README.md"
+license = "MIT"
+
+[tool.poetry.dependencies]
+python = ">=3.10,<3.13"
+
+Flask                  = ">=3.0.0,<4.0.0"
+Flask-Login            = ">=0.6.3,<1.0.0"
+Flask-WTF              = ">=1.2.1,<2.0.0"
+mysql-connector-python = ">=8.3.0,<9.0.0"
+Werkzeug               = ">=3.0.1,<4.0.0"
+pyotp                  = ">=2.9.0,<3.0.0"
+qrcode                 = {version = ">=7.4.2,<8.0.0", extras = ["pil"]}
+pandas                 = ">=2.1.0,<3.0.0"
+numpy                  = ">=1.26.0,<2.0.0"
+Markdown               = ">=3.5.1,<4.0.0"
+groq                   = ">=0.9.0,<1.0.0"
+openai                 = ">=1.12.0,<2.0.0"
+Pillow                 = ">=10.2.0,<11.0.0"
+python-dotenv          = ">=1.0.1,<2.0.0"
+gunicorn               = ">=21.2.0,<22.0.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest     = ">=8.0.0,<9.0.0"
+pytest-cov = ">=5.0.0,<6.0.0"
+ruff       = ">=0.4.0"
+black      = ">=24.0.0,<25.0.0"
+
+[build-system]
+requires      = ["poetry-core>=1.8.0"]
+build-backend = "poetry.core.masonry.api"

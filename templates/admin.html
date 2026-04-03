@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+<script>
+
+      /* ── Global Theme System ── */
+      const THEME_KEY = "nexus_theme";
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem(THEME_KEY, t);
+        const ld = document.getElementById("theme-icon-dark");
+        const ll = document.getElementById("theme-icon-light");
+        if (ld && ll) { ld.style.display=t==="dark"?"":"none"; ll.style.display=t==="dark"?"none":""; }
+        document.querySelectorAll(".theme-opt").forEach(e=>e.classList.remove("selected"));
+        const c = document.getElementById("opt-"+t);
+        if (c) c.classList.add("selected");
+      }
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }
+      function setTheme(t) { applyTheme(t); }
+      (function(){ applyTheme(localStorage.getItem(THEME_KEY) || "dark"); })();
+
+  /* ── Global Theme ── */
+  (function(){
+    const t = localStorage.getItem("nexus_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Nexus AI – Admin</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      
+    :root,[data-theme="dark"]{
+      --bg:#09090b;--card:#0f0f12;--card2:#131316;
+      --border:#27272a;--border2:#3f3f46;
+      --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+      --accent:#6366f1;--accent2:#818cf8;
+      --adim:rgba(99,102,241,.10);--adim2:rgba(99,102,241,.18);
+      --ok:#22c55e;--danger:#ef4444;--warn:#f59e0b;
+      --hover:rgba(255,255,255,.04);--hover2:rgba(255,255,255,.07);
+      --input-bg:#0c0c0e;
+      --radius:12px;--radius-lg:16px;
+      --shadow:0 4px 16px rgba(0,0,0,.5);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.6);
+      --transition:.18s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="light"]{
+      --bg:#f8f8fb;--card:#ffffff;--card2:#f4f4f8;
+      --border:#e4e4e7;--border2:#d1d1d6;
+      --text:#09090b;--text2:#52525b;--text3:#a1a1aa;
+      --accent:#6366f1;--accent2:#4f46e5;
+      --adim:rgba(99,102,241,.08);--adim2:rgba(99,102,241,.14);
+      --ok:#16a34a;--danger:#dc2626;--warn:#d97706;
+      --hover:rgba(0,0,0,.03);--hover2:rgba(0,0,0,.05);
+      --input-bg:#f0f0f4;
+      --shadow:0 4px 16px rgba(0,0,0,.08);
+      --shadow-lg:0 16px 48px rgba(0,0,0,.15);
+    }
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        transition:background .3s,color .3s;
+        font-family:
+          "Inter",
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 99px;
+      }
+      @keyframes pageIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes statIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* Topbar */
+      .topbar { transition:background .3s;
+      }
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        height: 56px;
+        background: rgba(9, 9, 11, 0.88);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+      }
+      .app-name {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .admin-badge {
+        font-size: 10.5px;
+        padding: 2px 9px;
+        border-radius: 99px;
+        background: rgba(245, 158, 11, 0.12);
+        color: var(--warn);
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        font-weight: 600;
+      }
+      .nav-sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+      }
+      .nav-links {
+        display: flex;
+        gap: 2px;
+      }
+      .nav-link {
+        padding: 7px 12px;
+        font-size: 13px;
+        color: var(--text3);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all var(--transition);
+      }
+      .nav-link:hover {
+        background: var(--hover2);
+        color: var(--text2);
+      }
+
+      /* Page */
+      .page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 24px;
+        animation: pageIn 0.25s ease both;
+      }
+      .page-header {
+        margin-bottom: 28px;
+      }
+      h2 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 5px;
+      }
+      .page-sub {
+        font-size: 13.5px;
+        color: var(--text3);
+      }
+
+      /* Flash */
+      .flash {
+        background: rgba(34, 197, 94, 0.08);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border-radius: var(--radius);
+        padding: 12px 16px;
+        font-size: 13px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      /* Stats */
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+      .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+        transition: all var(--transition);
+        cursor: default;
+      }
+      .stat-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--adim), transparent);
+        opacity: 0;
+        transition: opacity var(--transition);
+      }
+      .stat-card:hover {
+        border-color: var(--border2);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow);
+      }
+      .stat-card:hover::after {
+        opacity: 1;
+      }
+      .stat-card:nth-child(1) {
+        animation: statIn 0.3s 0.05s ease both;
+      }
+      .stat-card:nth-child(2) {
+        animation: statIn 0.3s 0.1s ease both;
+      }
+      .stat-card:nth-child(3) {
+        animation: statIn 0.3s 0.15s ease both;
+      }
+      .stat-card:nth-child(4) {
+        animation: statIn 0.3s 0.2s ease both;
+      }
+      .stat-icon {
+        font-size: 18px;
+        margin-bottom: 10px;
+        display: block;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .stat-value {
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      /* Plan distribution */
+      .plan-row {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+      }
+      .plan-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 14px;
+        border-radius: 99px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .plan-pill-count {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      /* Section */
+      .section {
+        margin-bottom: 28px;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .section-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text2);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-title::before {
+        content: "";
+        width: 3px;
+        height: 14px;
+        background: var(--accent);
+        border-radius: 99px;
+        flex-shrink: 0;
+      }
+
+      /* Table card */
+      .table-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        text-align: left;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text3);
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.02);
+      }
+      td {
+        padding: 11px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        color: var(--text2);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.025);
+      }
+      td strong {
+        color: var(--text);
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 99px;
+        font-size: 10.5px;
+        font-weight: 600;
+      }
+      .badge-free {
+        background: rgba(113, 113, 122, 0.15);
+        color: var(--text3);
+      }
+      .badge-pro {
+        background: rgba(99, 102, 241, 0.12);
+        color: var(--accent2);
+      }
+      .badge-enterprise {
+        background: rgba(139, 92, 246, 0.12);
+        color: #a78bfa;
+      }
+      .badge-admin {
+        background: rgba(245, 158, 11, 0.12);
+        color: var(--warn);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border: none;
+        font-family: inherit;
+        transition: all var(--transition);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--text2);
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        color: var(--text);
+        border-color: var(--border2);
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+      }
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.18);
+      }
+
+      /* Plan select */
+      form.inline {
+        display: inline;
+      }
+      select {
+        background: var(--card2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 4px 9px;
+        font-size: 12px;
+        font-family: inherit;
+        outline: none;
+        cursor: pointer;
+        transition: border-color var(--transition);
+      }
+      select:focus,
+      select:hover {
+        border-color: var(--border2);
+      }
+
+      /* User avatar */
+      .user-av {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+
+      @media (max-width: 768px) {
+        .topbar { transition:background .3s;
+      }
+          padding: 0 16px;
+        }
+        .page {
+          padding: 24px 16px;
+        }
+        .stats-row {
+          grid-template-columns: 1fr 1fr;
+        }
+        .nav-links {
+          display: none;
+        }
+        .table-card {
+          overflow-x: auto;
+        }
+      }
+    
+      /* ── Enhanced Animations ── */
+      @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+      @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+      @keyframes statIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+      @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+      @keyframes cardHover{from{transform:none}to{transform:translateY(-2px)}}
+      body{animation:pageIn .25s ease both;}
+      *{transition-property:background-color,border-color,color,box-shadow,opacity;transition-duration:.2s;transition-timing-function:ease;}
+
+      </style>
+  </head>
+  <body>
+    <nav class="topbar">
+      <div class="topbar-left">
+        <div class="logo">N</div>
+        <span class="app-name">Nexus AI</span>
+        <span class="admin-badge">⚙ Admin</span>
+        <div class="nav-sep"></div>
+        <nav class="nav-links">
+          <a href="/" class="nav-link">← Back to App</a>
+          <a href="/logout" class="nav-link">Sign out</a>
+        </nav>
+      </div>
+      <div style="display: flex; gap: 6px">
+        <a
+          href="/"
+          class="btn btn-ghost"
+          style="font-size: 13px; padding: 7px 14px"
+          >← App</a
+        >
+        <a
+          href="/logout"
+          class="btn btn-ghost"
+          style="font-size: 13px; padding: 7px 14px"
+          >Sign out</a
+        >
+      </div>
+    </nav>
+
+    <div class="page">
+      {% with messages = get_flashed_messages() %}{% for m in messages %}
+      <div class="flash">✓ {{ m }}</div>
+      {% endfor %}{% endwith %}
+
+      <div class="page-header">
+        <h2>System Dashboard</h2>
+        <div class="page-sub">Platform-wide overview and user management.</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-icon">👥</span>
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value">{{ stats.total_users | default(0) }}</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">📊</span>
+          <div class="stat-label">Total Datasets</div>
+          <div class="stat-value">{{ stats.total_datasets | default(0) }}</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">⚡</span>
+          <div class="stat-label">Events Today</div>
+          <div class="stat-value">{{ stats.events_today | default(0) }}</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">💬</span>
+          <div class="stat-label">Messages Today</div>
+          <div class="stat-value" style="color: var(--accent2)">
+            {{ stats.messages_today | default(0) }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan distribution -->
+      {% if stats.plan_breakdown %}
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Plan Distribution</div>
+        </div>
+        <div class="plan-row">
+          {% for row in stats.plan_breakdown %}
+          <div class="plan-pill badge badge-{{ row.plan }}">
+            <span>{{ row.plan | capitalize }}</span>
+            <span class="plan-pill-count">{{ row.cnt }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Top users -->
+      {% if stats.top_users %}
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Most Active Today</div>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Plan</th>
+                <th>Events Today</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in stats.top_users %}
+              <tr>
+                <td>
+                  <span class="user-av">{{ u.name[0].upper() }}</span>
+                  <strong>{{ u.name }}</strong>
+                  <div
+                    style="
+                      font-size: 11.5px;
+                      color: var(--text3);
+                      padding-left: 36px;
+                      margin-top: 1px;
+                    "
+                  >
+                    {{ u.email }}
+                  </div>
+                </td>
+                <td>
+                  <span class="badge badge-{{ u.plan }}">{{ u.plan }}</span>
+                </td>
+                <td>
+                  <strong style="color: var(--text)"
+                    >{{ u.events_today }}</strong
+                  >
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- All users -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">All Users</div>
+          <span
+            style="
+              font-size: 12px;
+              color: var(--text3);
+              background: var(--card2);
+              border: 1px solid var(--border);
+              padding: 3px 10px;
+              border-radius: 99px;
+            "
+            >{{ users | length }} total</span
+          >
+        </div>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Plan</th>
+                <th>Role</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+              <tr>
+                <td>
+                  <span class="user-av">{{ u.name[0].upper() }}</span>
+                  <strong>{{ u.name }}</strong>
+                </td>
+                <td style="color: var(--text3); font-size: 12.5px">
+                  {{ u.email }}
+                </td>
+                <td>
+                  <form
+                    class="inline"
+                    method="POST"
+                    action="/admin/users/{{ u.id }}/plan"
+                  >
+                    <input
+                      type="hidden"
+                      name="csrf_token"
+                      value="{{ csrf_token() }}"
+                    />
+                    <select name="plan" onchange="this.form.submit()">
+
+  <option value="free"
+    {% if u.plan == "free" %}selected{% endif %}>
+    Free
+  </option>
+
+  <option value="pro"
+    {% if u.plan == "pro" %}selected{% endif %}>
+    Pro
+  </option>
+
+  <option value="enterprise"
+    {% if u.plan == "enterprise" %}selected{% endif %}>
+    Enterprise
+  </option>
+
+</select>
+
+                  </form>
+                </td>
+                <td>
+                  {% if u.role == 'admin' %}
+                  <span class="badge badge-admin">Admin</span>
+                  {% else %}
+                  <span style="font-size: 12px; color: var(--text3)">user</span>
+                  {% endif %}
+                </td>
+                <td style="color: var(--text3); font-size: 12px">
+                  {{ u.created_at.strftime('%b %d, %Y') if u.created_at else '—'
+                  }}
+                </td>
+                <td>
+                  {% if u.id != current_user.id %}
+                  <form
+                    class="inline"
+                    method="POST"
+                    action="/admin/users/{{ u.id }}/delete"
+                    onsubmit="return confirm('Delete {{ u.name }}? This is irreversible.')"
+                  >
+                    <input
+                      type="hidden"
+                      name="csrf_token"
+                      value="{{ csrf_token() }}"
+                    />
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                  </form>
+                  {% else %}
+                  <span
+                    style="
+                      font-size: 12px;
+                      color: var(--text3);
+                      padding: 4px 6px;
+                    "
+                    >You</span
+                  >
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

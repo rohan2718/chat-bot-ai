@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Nexus AI – Two-Factor Auth</title>
+  <script>(function(){const t=localStorage.getItem("nexus_theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root,[data-theme="dark"]{
+      --bg:#09090b;--card:#0f0f12;--border:#27272a;--border2:#3f3f46;
+      --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+      --accent:#6366f1;--accent2:#818cf8;
+      --adim:rgba(99,102,241,.10);--ok:#22c55e;--danger:#ef4444;
+      --input-bg:#0c0c0e;
+      --shadow-lg:0 32px 80px rgba(0,0,0,.6);
+    }
+    [data-theme="light"]{
+      --bg:#f4f4f8;--card:#ffffff;--border:#e4e4e7;--border2:#d1d1d6;
+      --text:#09090b;--text2:#52525b;--text3:#a1a1aa;
+      --accent:#6366f1;--accent2:#4f46e5;
+      --adim:rgba(99,102,241,.08);--ok:#16a34a;--danger:#dc2626;
+      --input-bg:#f8f8fb;
+      --shadow-lg:0 32px 80px rgba(0,0,0,.12);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:"Inter",-apple-system,sans-serif;
+      background:var(--bg);color:var(--text);
+      min-height:100vh;display:flex;align-items:center;
+      justify-content:center;padding:24px;
+      -webkit-font-smoothing:antialiased;overflow:hidden;
+      transition:background .3s,color .3s;
+    }
+    *{transition-property:background-color,border-color,color,box-shadow;transition-duration:.2s;transition-timing-function:ease;}
+    .bg-gradient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+    .bg-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.08;}
+    [data-theme="light"] .bg-orb{opacity:.04;}
+    .bg-orb-1{width:500px;height:500px;background:radial-gradient(circle,#6366f1,transparent 70%);top:-100px;left:50%;transform:translateX(-50%);animation:orbPulse 8s ease-in-out infinite;}
+    .bg-orb-2{width:300px;height:300px;background:radial-gradient(circle,#8b5cf6,transparent 70%);bottom:-100px;right:10%;animation:orbPulse 10s 2s ease-in-out infinite;}
+    @keyframes orbPulse{0%,100%{opacity:.06}50%{opacity:.12}}
+    [data-theme="light"] @keyframes orbPulse{0%,100%{opacity:.03}50%{opacity:.07}}
+    .bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:40px 40px;}
+    [data-theme="light"] .bg-grid{background-image:linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.025) 1px,transparent 1px);}
+    @keyframes pageIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+    @keyframes shimmerLine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+    @keyframes logoSpin{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(4deg) scale(1.06)}}
+    @keyframes stepIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .card-wrap{position:relative;z-index:1;width:100%;max-width:420px;animation:pageIn .38s cubic-bezier(.34,1.56,.64,1) both;}
+    .card{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:22px;padding:38px 38px 34px;
+      box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.04) inset;
+      position:relative;overflow:hidden;
+    }
+    [data-theme="light"] .card{box-shadow:0 24px 64px rgba(0,0,0,.1);}
+    .card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(99,102,241,.5),rgba(34,197,94,.4),transparent);background-size:200% 100%;animation:shimmerLine 3.5s ease infinite;}
+    .theme-toggle-btn{position:absolute;top:16px;right:16px;z-index:10;width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .2s;}
+    [data-theme="light"] .theme-toggle-btn{background:rgba(0,0,0,.03);}
+    .theme-toggle-btn:hover{border-color:var(--border2);}
+    .logo{width:52px;height:52px;background:linear-gradient(135deg,#6366f1,#8b5cf6,#22c55e);border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;margin:0 auto 20px;box-shadow:0 8px 28px rgba(99,102,241,.45);animation:logoSpin 4s ease-in-out infinite;user-select:none;color:#fff;}
+    h2{font-size:22px;font-weight:800;text-align:center;margin-bottom:7px;letter-spacing:-.04em;color:var(--text);}
+    .subtitle{font-size:13.5px;color:var(--text3);text-align:center;line-height:1.6;margin-bottom:26px;}
+    .flash{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:10px;padding:11px 14px;font-size:13px;color:#fca5a5;margin-bottom:18px;display:flex;align-items:center;gap:8px;animation:pageIn .2s ease;}
+    [data-theme="light"] .flash{color:#dc2626;background:rgba(239,68,68,.06);}
+    /* Steps */
+    .steps{display:flex;gap:6px;margin-bottom:22px;}
+    .step{flex:1;text-align:center;padding:12px 8px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;font-size:11.5px;color:var(--text3);transition:all .2s;animation:stepIn .4s ease both;}
+    .step:nth-child(1){animation-delay:.05s;}.step:nth-child(2){animation-delay:.1s;}.step:nth-child(3){animation-delay:.15s;}
+    .step-num{width:22px;height:22px;background:var(--adim);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent2);margin:0 auto 5px;border:1px solid rgba(99,102,241,.2);}
+    /* QR wrap */
+    .qr-wrap{text-align:center;margin:0 0 24px;padding:20px;background:var(--input-bg);border:1px solid var(--border);border-radius:16px;position:relative;overflow:hidden;}
+    .qr-wrap::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--adim),transparent);pointer-events:none;}
+    .qr-hint{font-size:12px;color:var(--text3);margin-bottom:12px;font-weight:500;}
+    .qr-wrap img{width:160px;background:#fff;padding:10px;border-radius:12px;display:block;margin:0 auto 12px;box-shadow:0 4px 20px rgba(0,0,0,.35);}
+    .qr-hint-bottom{font-size:12px;color:var(--text3);}
+    .form-group{margin-bottom:18px;}
+    label{display:block;font-size:11.5px;color:var(--text3);margin-bottom:7px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+    input{width:100%;padding:14px;background:var(--input-bg);border:1.5px solid var(--border);border-radius:11px;color:var(--text);font-family:inherit;outline:none;letter-spacing:10px;text-align:center;font-size:24px;font-weight:600;transition:border-color .2s,box-shadow .2s;}
+    input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--adim);}
+    input::placeholder{letter-spacing:4px;font-size:18px;color:var(--text3);}
+    [data-theme="light"] input:focus{background:#fff;}
+    .btn{width:100%;padding:14px;border:none;border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .22s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;}
+    .btn-primary{background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;box-shadow:0 4px 18px rgba(99,102,241,.4);}
+    .btn-primary::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:opacity .2s;}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(99,102,241,.5);}
+    .btn-primary:hover::before{opacity:1;}
+    .btn-primary:active{transform:translateY(0);}
+    .back{font-size:13.5px;color:var(--text3);text-align:center;margin-top:18px;}
+    .back a{color:var(--accent2);text-decoration:none;font-weight:500;transition:color .15s;}
+    .back a:hover{color:var(--text);}
+    .security-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:99px;padding:5px 14px;font-size:11.5px;color:var(--ok);margin:0 auto 20px;display:flex;justify-content:center;}
+    [data-theme="light"] .security-badge{background:rgba(34,197,94,.06);}
+  </style>
+</head>
+<body>
+  <div class="bg-gradient">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  <div class="card-wrap">
+    <div class="card">
+      <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle theme" id="theme-btn">🌙</button>
+      <div class="logo">🔐</div>
+      <div class="security-badge">🛡️ Extra security layer</div>
+      <h2>Enable Two-Factor Auth</h2>
+      <p class="subtitle">Protect your account with an authenticator app for an extra layer of security.</p>
+
+      {% with messages = get_flashed_messages() %}{% for m in messages %}
+      <div class="flash">⚠ {{ m }}</div>
+      {% endfor %}{% endwith %}
+
+      {% if qr_code %}
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div>Install app</div>
+        <div class="step"><div class="step-num">2</div>Scan QR</div>
+        <div class="step"><div class="step-num">3</div>Enter code</div>
+      </div>
+      <div class="qr-wrap">
+        <div class="qr-hint">Scan with Google Authenticator or Authy</div>
+        <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code"/>
+        <div class="qr-hint-bottom">Then enter the 6-digit code below</div>
+      </div>
+      {% endif %}
+
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="form-group">
+          <label>Verification Code</label>
+          <input type="text" name="otp" placeholder="000000" maxlength="6" autocomplete="one-time-code" autofocus required inputmode="numeric"/>
+        </div>
+        <button type="submit" class="btn btn-primary">Verify &amp; Enable 2FA →</button>
+      </form>
+      <div class="back"><a href="/settings">← Cancel, go back</a></div>
+    </div>
+  </div>
+
+  <script>
+    const THEME_KEY = "nexus_theme";
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem(THEME_KEY, t);
+      const btn = document.getElementById("theme-btn");
+      if (btn) btn.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    }
+    (function(){ applyTheme(localStorage.getItem(THEME_KEY) || "dark"); })();
+  </script>
+</body>
+</html>
